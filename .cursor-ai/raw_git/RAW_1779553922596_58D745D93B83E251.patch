@@ -1,0 +1,9 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -2,5 +2,0 @@
+-      transactionLog.push({
+-        transaction_id: transactionId, phase: 'ABORT', status: 'ABORTED',
+-        created_at: new Date().toISOString()
+-      });
+-

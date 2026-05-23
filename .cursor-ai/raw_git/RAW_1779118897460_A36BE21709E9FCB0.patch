@@ -1,0 +1,17 @@
+diff --git a/package.json b/package.json
+--- a/package.json
++++ b/package.json
+@@ -1,0 +1,13 @@
++{
++  "name": "thesis-microservices-examples",
++  "version": "1.0.0",
++  "description": "Bank Transaction Examples: Saga Pattern vs Two-Phase Commit in Microservices",
++  "private": true,
++  "scripts": {
++    "saga:start": "cd saga-pattern && docker compose up --build",
++    "saga:down": "cd saga-pattern && docker compose down -v",
++    "tpc:start": "cd two-phase-commit && docker compose up --build",
++    "tpc:down": "cd two-phase-commit && docker compose down -v"
++  }
++}
++

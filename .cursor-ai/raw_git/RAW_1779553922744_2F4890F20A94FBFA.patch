@@ -1,0 +1,18 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -1,14 +1,0 @@
+-  const txn = {
+-    id: transactionId,
+-    fromAccount,
+-    toAccount,
+-    amount: parseFloat(amount),
+-    status: 'INITIATED',
+-    attemptNumber: transferAttemptCount,
+-    willFail: transferAttemptCount % 3 === 0,
+-    phases: { prepare: null, decision: null, commit: null },
+-    timing: null,
+-    createdAt: new Date().toISOString(),
+-    completedAt: null
+-  };
+-  transactions.set(transactionId, txn);

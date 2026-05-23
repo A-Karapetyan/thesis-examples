@@ -1,0 +1,8 @@
+diff --git a/start-all.bat b/start-all.bat
+--- a/start-all.bat
++++ b/start-all.bat
+@@ -35,2 +35,2 @@
+-echo All services running! Opening browser...
+-timeout /t 2 /nobreak >nul
++echo All services starting. Opening browser in 3 seconds...
++timeout /t 3 /nobreak >nul

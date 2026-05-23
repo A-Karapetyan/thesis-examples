@@ -1,0 +1,5 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -201,0 +201,1 @@
++  const willFail = transferAttemptCount % 3 === 0;

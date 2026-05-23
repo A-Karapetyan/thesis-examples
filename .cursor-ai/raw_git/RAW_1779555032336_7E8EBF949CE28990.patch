@@ -1,0 +1,13 @@
+diff --git a/saga-pattern/db.js b/saga-pattern/db.js
+--- a/saga-pattern/db.js
++++ b/saga-pattern/db.js
+@@ -29,3 +29,6 @@
+-  _save() {
+-    fs.writeFileSync(this.dbPath, JSON.stringify(this.data, null, 2), 'utf8');
+-  }
++  // Create separate databases for each service (database-per-service pattern)
++  await conn.query('CREATE DATABASE IF NOT EXISTS saga_account_service');
++  await conn.query('CREATE DATABASE IF NOT EXISTS saga_payment_service');
++  await conn.query('CREATE DATABASE IF NOT EXISTS saga_notification_service');
++  await conn.query('CREATE DATABASE IF NOT EXISTS saga_orchestrator');
++  await conn.end();

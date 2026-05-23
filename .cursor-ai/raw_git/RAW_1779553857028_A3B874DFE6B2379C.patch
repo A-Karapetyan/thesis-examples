@@ -1,0 +1,7 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -154,2 +154,1 @@
+-      const payment = paymentDB.payments.find(p => p.saga_id === sagaId);
+-      if (payment) payment.status = 'cancelled';
++      paymentDB.update('payments', p => p.saga_id === sagaId, { status: 'cancelled' });

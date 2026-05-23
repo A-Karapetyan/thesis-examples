@@ -1,0 +1,10 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -199,4 +199,2 @@
+-    saga.status = 'COMPENSATED';
+-    saga.completedAt = new Date().toISOString();
+-    saga.totalDuration = Date.now() - startTime;
+-    eventLog.push({ sagaId, event: 'SAGA_COMPENSATED', timestamp: new Date().toISOString() });
++    sagaDB.update('sagas', s => s.saga_id === sagaId, { status: 'COMPENSATED', completed_at: new Date().toISOString(), total_duration: Date.now() - startTime });
++    sagaDB.insert('events', { saga_id: sagaId, step: 'COMPENSATION', status: 'COMPLETED' });

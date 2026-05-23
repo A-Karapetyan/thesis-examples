@@ -1,0 +1,25 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -263,0 +263,21 @@
++  const txn = await executeTransfer(transactionId, fromAccount, toAccount, parseFloat(amount));
++
++  // Map to expected response format
++  const response = {
++    id: txn.transaction_id,
++    fromAccount: txn.from_account,
++    toAccount: txn.to_account,
++    amount: txn.amount,
++    status: txn.status,
++    attemptNumber: txn.attempt_number,
++    willFail: txn.will_fail,
++    phases: {
++      prepare: { duration: txn.phase1_duration, results: {} },
++      decision: txn.decision,
++      commit: { duration: txn.phase2_duration }
++    },
++    timing: { phase1: txn.phase1_duration, phase2: txn.phase2_duration, total: txn.total_duration },
++    createdAt: txn.created_at,
++    completedAt: txn.completed_at
++  };
++

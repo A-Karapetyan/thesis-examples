@@ -1,0 +1,5 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -31,0 +31,1 @@
++let transferAttemptCount = 0;

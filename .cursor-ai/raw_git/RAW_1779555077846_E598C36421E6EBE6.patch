@@ -1,0 +1,9 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -232,2 +232,3 @@
+-app.get('/accounts', (req, res) => {
+-  res.json(accountDB.findAll('accounts'));
++app.get('/accounts', async (req, res) => {
++  const [rows] = await db.accountPool.query('SELECT * FROM accounts ORDER BY id');
++  res.json(rows);

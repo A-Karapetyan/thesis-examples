@@ -1,0 +1,18 @@
+diff --git a/two-phase-commit/db.js b/two-phase-commit/db.js
+--- a/two-phase-commit/db.js
++++ b/two-phase-commit/db.js
+@@ -3,7 +3,7 @@
+-class JsonDatabase {
+-  constructor(dbName) {
+-    this.dbPath = path.join(__dirname, 'data', `${dbName}.json`);
+-    this.data = {};
+-    this._ensureDir();
+-    this._load();
+-  }
++async function initDatabase() {
++  const conn = await mysql.createConnection({
++    host: process.env.DB_HOST || 'localhost',
++    port: parseInt(process.env.DB_PORT || '3306'),
++    user: process.env.DB_USER || 'root',
++    password: process.env.DB_PASSWORD || 'root'
++  });

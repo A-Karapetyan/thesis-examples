@@ -1,0 +1,60 @@
+diff --git a/saga-pattern/db.js b/saga-pattern/db.js
+--- a/saga-pattern/db.js
++++ b/saga-pattern/db.js
+@@ -112,4 +112,52 @@
+-  reset() {
+-    this.data = {};
+-    this._save();
+-  }
++  await notifPool.query(`
++    CREATE TABLE IF NOT EXISTS notifications (
++      id INT AUTO_INCREMENT PRIMARY KEY,
++      saga_id VARCHAR(50) NOT NULL,
++      type VARCHAR(50) NOT NULL,
++      recipient VARCHAR(20) NOT NULL,
++      message TEXT,
++      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
++    )
++  `);
++
++  // Initialize tables for Orchestrator
++  const orchPool = mysql.createPool({
++    host: process.env.DB_HOST || 'localhost',
++    port: parseInt(process.env.DB_PORT || '3306'),
++    user: process.env.DB_USER || 'root',
++    password: process.env.DB_PASSWORD || 'root',
++    database: 'saga_orchestrator'
++  });
++
++  await orchPool.query(`
++    CREATE TABLE IF NOT EXISTS sagas (
++      id INT AUTO_INCREMENT PRIMARY KEY,
++      saga_id VARCHAR(50) UNIQUE NOT NULL,
++      from_account VARCHAR(20) NOT NULL,
++      to_account VARCHAR(20) NOT NULL,
++      amount DECIMAL(15,2) NOT NULL,
++      status VARCHAR(20) DEFAULT 'STARTED',
++      attempt_number INT,
++      will_fail BOOLEAN DEFAULT FALSE,
++      total_duration INT,
++      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
++      completed_at TIMESTAMP NULL
++    )
++  `);
++
++  await orchPool.query(`
++    CREATE TABLE IF NOT EXISTS saga_events (
++      id INT AUTO_INCREMENT PRIMARY KEY,
++      saga_id VARCHAR(50) NOT NULL,
++      step VARCHAR(30) NOT NULL,
++      status VARCHAR(20) NOT NULL,
++      duration INT,
++      error TEXT,
++      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
++      INDEX idx_saga (saga_id)
++    )
++  `);
++
++  console.log('[MySQL] All databases and tables initialized');
++
++  return { accountPool, paymentPool, notifPool, orchPool };

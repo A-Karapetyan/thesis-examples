@@ -1,0 +1,12 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -1,8 +1,0 @@
+-  txn.phases.prepare = {
+-    duration: phase1Duration,
+-    results: {
+-      accountDebit: prepareResults[0],
+-      accountCredit: prepareResults[1],
+-      payment: prepareResults[2]
+-    }
+-  };

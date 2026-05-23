@@ -1,0 +1,14 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -197,1 +197,9 @@
+-  return coordinatorDB.findOne('transactions', t => t.transaction_id === transactionId);
++  await db.coordinatorPool.query(
++    'UPDATE transactions SET status = ?, decision = ?, phase1_duration = ?, phase2_duration = ?, total_duration = ?, completed_at = NOW() WHERE transaction_id = ?',
++    [finalStatus, decision, phase1Duration, phase2Duration, totalDuration, transactionId]
++  );
++
++  console.log(`\n[2PC Coordinator] ===== ${finalStatus} (${totalDuration}ms) =====\n`);
++
++  const [rows] = await db.coordinatorPool.query('SELECT * FROM transactions WHERE transaction_id = ?', [transactionId]);
++  return rows[0];

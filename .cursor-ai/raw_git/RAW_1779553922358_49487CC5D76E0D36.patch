@@ -1,0 +1,10 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -68,3 +68,3 @@
+-      // LOCK the resource (this is the key difference from Saga!)
+-      account.locked = true;
+-      account.lock_transaction_id = transactionId;
++      // LOCK the resource
++      accountDB.update('accounts', a => a.account_number === accountNumber, { locked: true, lock_transaction_id: transactionId });
++      accountDB.insert('transaction_log', { transaction_id: transactionId, account_number: accountNumber, operation, amount, phase: 'PREPARE', status: 'VOTED_YES' });

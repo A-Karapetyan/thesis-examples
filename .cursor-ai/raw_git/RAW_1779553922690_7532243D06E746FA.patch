@@ -1,0 +1,6 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -215,1 +215,1 @@
+-    txn.status = 'ABORTING';
++    coordinatorDB.update('transactions', t => t.transaction_id === transactionId, { status: 'ABORTING' });

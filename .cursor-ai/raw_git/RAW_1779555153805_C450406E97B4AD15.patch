@@ -1,0 +1,9 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -261,2 +261,3 @@
+-app.get('/payments', (req, res) => {
+-  res.json(paymentDB.findAll('payments'));
++app.get('/payments', async (req, res) => {
++  const [rows] = await db.paymentPool.query('SELECT * FROM payments ORDER BY id DESC');
++  res.json(rows);

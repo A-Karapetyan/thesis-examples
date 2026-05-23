@@ -1,0 +1,15 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -277,5 +277,6 @@
+-// Reset endpoint
+-app.post('/reset', (req, res) => {
+-  accountDB.reset();
+-  paymentDB.reset();
+-  coordinatorDB.reset();
++app.post('/reset', async (req, res) => {
++  await db.accountPool.query('DELETE FROM transaction_log');
++  await db.accountPool.query('UPDATE accounts SET balance = CASE account_number WHEN "ACC-001" THEN 10000 WHEN "ACC-002" THEN 5000 WHEN "ACC-003" THEN 7500 END, locked = FALSE, lock_transaction_id = NULL');
++  await db.paymentPool.query('DELETE FROM payments');
++  await db.paymentPool.query('DELETE FROM transaction_log');
++  await db.coordinatorPool.query('DELETE FROM transactions');

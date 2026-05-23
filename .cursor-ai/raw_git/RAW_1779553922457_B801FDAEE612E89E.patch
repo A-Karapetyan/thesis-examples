@@ -1,0 +1,7 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -101,2 +101,1 @@
+-        account.locked = false;
+-        account.lock_transaction_id = null;
++        accountDB.update('accounts', a => a.account_number === accountNumber, { locked: false, lock_transaction_id: null });

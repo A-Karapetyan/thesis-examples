@@ -1,0 +1,8 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -178,3 +178,1 @@
+-    console.log(`\n  [Phase 2: COMMIT] All voted YES. Committing...\n`);
+-    coordinatorDB.update('transactions', t => t.transaction_id === transactionId, { status: 'COMMITTING' });
+-
++    console.log(`\n  [Phase 2: COMMIT]\n`);

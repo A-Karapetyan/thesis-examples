@@ -1,0 +1,6 @@
+diff --git a/start-all.bat b/start-all.bat
+--- a/start-all.bat
++++ b/start-all.bat
+@@ -32,1 +32,1 @@
+-echo [OK] UI Dashboard started on http://localhost:8080
++echo [OK] UI Dashboard starting on http://localhost:8080

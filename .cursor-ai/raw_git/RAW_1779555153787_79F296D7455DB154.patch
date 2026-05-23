@@ -1,0 +1,7 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -253,2 +253,1 @@
+-  }));
+-  res.json(txns.reverse());
++  })));

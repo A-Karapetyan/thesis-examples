@@ -1,0 +1,11 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -330,3 +330,4 @@
+-    totalTransactions: transactions.size,
+-    committed: Array.from(transactions.values()).filter(t => t.status === 'COMMITTED').length,
+-    aborted: Array.from(transactions.values()).filter(t => t.status === 'ABORTED').length
++    totalTransactions: txns.length,
++    committed: txns.filter(t => t.status === 'COMMITTED').length,
++    aborted: txns.filter(t => t.status === 'ABORTED').length,
++    databases: ['account_service.json', 'payment_service.json', 'coordinator.json']

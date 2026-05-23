@@ -1,0 +1,6 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -80,1 +80,1 @@
+-      const account = accountDB.accounts.find(a => a.account_number === fromAccount);
++      const account = accountDB.findOne('accounts', a => a.account_number === fromAccount);

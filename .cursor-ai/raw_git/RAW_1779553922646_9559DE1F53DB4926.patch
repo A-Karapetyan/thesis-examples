@@ -1,0 +1,7 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -192,1 +192,2 @@
+-  txn.phases.decision = allVotedYes ? 'COMMIT' : 'ABORT';
++  const decision = allVotedYes ? 'COMMIT' : 'ABORT';
++  console.log(`\n  [DECISION]: ${decision}`);

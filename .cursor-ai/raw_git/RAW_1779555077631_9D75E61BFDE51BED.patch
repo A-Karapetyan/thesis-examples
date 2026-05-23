@@ -1,0 +1,7 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -138,1 +138,2 @@
+-  const step1Duration = Date.now() - step1Start;
++  await db.orchPool.query('INSERT INTO saga_events (saga_id, step, status, duration, error) VALUES (?, ?, ?, ?, ?)',
++    [sagaId, 'PAYMENT_VALIDATION', payResult.success ? 'SUCCESS' : 'FAILED', Date.now() - startTime, payResult.error || null]);

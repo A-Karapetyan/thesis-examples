@@ -1,0 +1,6 @@
+diff --git a/saga-pattern/db.js b/saga-pattern/db.js
+--- a/saga-pattern/db.js
++++ b/saga-pattern/db.js
+@@ -166,1 +166,1 @@
+-module.exports = JsonDatabase;
++module.exports = { initDatabase, getPool };

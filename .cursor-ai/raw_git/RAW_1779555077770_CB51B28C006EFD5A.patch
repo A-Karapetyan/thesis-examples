@@ -1,0 +1,9 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -186,4 +186,1 @@
+-  console.log(`\n[Orchestrator] ===== SAGA COMPLETED =====`);
+-  console.log(`  Duration: ${Date.now() - startTime}ms`);
+-  console.log(`  No locks were held during execution`);
+-  console.log(`  ========================================\n`);
++  console.log(`\n[Orchestrator] ===== SAGA COMPLETED (${Date.now() - startTime}ms) =====\n`);

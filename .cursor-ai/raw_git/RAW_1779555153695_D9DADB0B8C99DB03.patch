@@ -1,0 +1,5 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -193,0 +193,1 @@
++  const phase2Duration = Date.now() - phase2Start;

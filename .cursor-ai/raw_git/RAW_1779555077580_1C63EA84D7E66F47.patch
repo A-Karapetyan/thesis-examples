@@ -1,0 +1,6 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -77,1 +77,1 @@
+-      // Simulate failure on every 3rd transfer attempt
++      // Simulate failure on every 3rd attempt

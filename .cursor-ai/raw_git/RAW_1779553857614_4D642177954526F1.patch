@@ -1,0 +1,6 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -313,1 +313,1 @@
+-  res.json({ status: 'ok', service: 'saga-pattern', activeSagas: sagas.size });
++  res.json({ status: 'ok', service: 'saga-pattern', totalSagas: sagaDB.findAll('sagas').length, databases: ['account_service.json', 'payment_service.json', 'notification_service.json', 'saga_orchestrator.json'] });

@@ -1,0 +1,20 @@
+diff --git a/start-all.bat b/start-all.bat
+--- a/start-all.bat
++++ b/start-all.bat
+@@ -9,0 +9,16 @@
++echo Checking MySQL connection...
++mysql -u root -proot -e "SELECT 1" >nul 2>&1
++if %errorlevel% neq 0 (
++    echo [ERROR] Cannot connect to MySQL!
++    echo Make sure MySQL is running with:
++    echo   User: root
++    echo   Password: root
++    echo   Port: 3306
++    echo.
++    echo Or set environment variables: DB_HOST, DB_PORT, DB_USER, DB_PASSWORD
++    pause
++    exit /b 1
++)
++echo [OK] MySQL connected
++echo.
++

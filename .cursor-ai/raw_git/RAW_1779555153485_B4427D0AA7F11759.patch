@@ -1,0 +1,9 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -36,2 +36,3 @@
+-        console.log(`    [Account] PREPARE ${operation} ${accountNumber}: !! SIMULATED FAILURE - service unavailable`);
+-        accountDB.insert('transaction_log', { transaction_id: transactionId, account_number: accountNumber, operation, amount, phase: 'PREPARE', status: 'VOTED_NO', reason: 'simulated failure' });
++        console.log(`    [Account] PREPARE ${operation} ${accountNumber}: !! SIMULATED FAILURE`);
++        await db.accountPool.query('INSERT INTO transaction_log (transaction_id, account_number, operation, amount, phase, status, reason) VALUES (?,?,?,?,?,?,?)',
++          [transactionId, accountNumber, operation, amount, 'PREPARE', 'VOTED_NO', 'simulated failure']);

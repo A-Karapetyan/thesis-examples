@@ -1,0 +1,10 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -237,3 +237,3 @@
+-app.get('/accounts/:accountNumber/transactions', (req, res) => {
+-  const txns = accountDB.findMany('transactions', t => t.account_number === req.params.accountNumber);
+-  res.json(txns.reverse());
++app.get('/accounts/:accountNumber/transactions', async (req, res) => {
++  const [rows] = await db.accountPool.query('SELECT * FROM transactions WHERE account_number = ? ORDER BY id DESC', [req.params.accountNumber]);
++  res.json(rows);

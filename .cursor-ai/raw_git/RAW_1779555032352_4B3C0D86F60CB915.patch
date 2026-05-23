@@ -1,0 +1,15 @@
+diff --git a/saga-pattern/db.js b/saga-pattern/db.js
+--- a/saga-pattern/db.js
++++ b/saga-pattern/db.js
+@@ -81,3 +81,8 @@
+-  findMany(tableName, predicate) {
+-    return this.getTable(tableName).filter(predicate);
+-  }
++  // Initialize tables for Payment Service
++  const paymentPool = mysql.createPool({
++    host: process.env.DB_HOST || 'localhost',
++    port: parseInt(process.env.DB_PORT || '3306'),
++    user: process.env.DB_USER || 'root',
++    password: process.env.DB_PASSWORD || 'root',
++    database: 'saga_payment_service'
++  });

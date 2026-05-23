@@ -1,0 +1,16 @@
+diff --git a/docker-compose.yml b/docker-compose.yml
+--- a/docker-compose.yml
++++ b/docker-compose.yml
+@@ -13,1 +13,11 @@
+-      PORT: 8080
++      MYSQL_ROOT_PASSWORD: root
++    volumes:
++      - mysql_data:/var/lib/mysql
++    healthcheck:
++      test: mysqladmin ping -h localhost -u root -proot
++      interval: 5s
++      timeout: 3s
++      retries: 10
++
++volumes:
++  mysql_data:

@@ -1,0 +1,365 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -1,0 +1,361 @@
++const express = require('express');
++const { v4: uuidv4 } = require('uuid');
++
++const app = express();
++app.use(express.json());
++app.use((req, res, next) => {
++  res.header('Access-Control-Allow-Origin', '*');
++  res.header('Access-Control-Allow-Headers', 'Content-Type');
++  res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
++  if (req.method === 'OPTIONS') return res.sendStatus(200);
++  next();
++});
++
++// ============================================================
++// IN-MEMORY DATABASE (simulates separate databases per service)
++// ============================================================
++const accountDB = {
++  accounts: [
++    { account_number: 'ACC-001', owner_name: 'Alice Johnson', balance: 10000.00, currency: 'USD' },
++    { account_number: 'ACC-002', owner_name: 'Bob Smith', balance: 5000.00, currency: 'USD' },
++    { account_number: 'ACC-003', owner_name: 'Charlie Brown', balance: 7500.00, currency: 'USD' }
++  ],
++  transactions: []
++};
++
++const paymentDB = {
++  payments: []
++};
++
++const notifications = [];
++const sagas = new Map();
++const eventLog = [];
++
++// ============================================================
++// SAGA STEPS DEFINITION
++// ============================================================
++const SAGA_STEPS = ['PAYMENT_VALIDATION', 'DEBIT', 'CREDIT', 'NOTIFICATION'];
++
++// ============================================================
++// SERVICE: Payment Validation
++// ============================================================
++function paymentValidation(sagaId, fromAccount, toAccount, amount) {
++  return new Promise((resolve) => {
++    setTimeout(() => {
++      console.log(`  [Payment Service] Validating payment: ${amount} USD from ${fromAccount} to ${toAccount}`);
++
++      if (amount > 50000) {
++        resolve({ success: false, error: 'Payment amount exceeds maximum limit of 50,000' });
++        return;
++      }
++      if (amount <= 0) {
++        resolve({ success: false, error: 'Payment amount must be positive' });
++        return;
++      }
++      if (fromAccount === toAccount) {
++        resolve({ success: false, error: 'Cannot transfer to the same account' });
++        return;
++      }
++
++      paymentDB.payments.push({
++        saga_id: sagaId, from_account: fromAccount, to_account: toAccount,
++        amount, status: 'approved', created_at: new Date().toISOString()
++      });
++
++      resolve({ success: true });
++    }, 50 + Math.random() * 100); // Simulate async processing
++  });
++}
++
++// ============================================================
++// SERVICE: Account Debit
++// ============================================================
++function accountDebit(sagaId, fromAccount, amount) {
++  return new Promise((resolve) => {
++    setTimeout(() => {
++      console.log(`  [Account Service] Debiting ${amount} from ${fromAccount}`);
++
++      const account = accountDB.accounts.find(a => a.account_number === fromAccount);
++      if (!account) {
++        resolve({ success: false, error: `Account ${fromAccount} not found` });
++        return;
++      }
++      if (account.balance < amount) {
++        resolve({ success: false, error: `Insufficient balance: ${account.balance} < ${amount}` });
++        return;
++      }
++
++      account.balance -= amount;
++      accountDB.transactions.push({
++        account_number: fromAccount, saga_id: sagaId, type: 'DEBIT',
++        amount, status: 'completed', created_at: new Date().toISOString()
++      });
++
++      resolve({ success: true });
++    }, 30 + Math.random() * 80);
++  });
++}
++
++// ============================================================
++// SERVICE: Account Credit
++// ============================================================
++function accountCredit(sagaId, toAccount, amount) {
++  return new Promise((resolve) => {
++    setTimeout(() => {
++      console.log(`  [Account Service] Crediting ${amount} to ${toAccount}`);
++
++      const account = accountDB.accounts.find(a => a.account_number === toAccount);
++      if (!account) {
++        resolve({ success: false, error: `Account ${toAccount} not found` });
++        return;
++      }
++
++      account.balance += amount;
++      accountDB.transactions.push({
++        account_number: toAccount, saga_id: sagaId, type: 'CREDIT',
++        amount, status: 'completed', created_at: new Date().toISOString()
++      });
++
++      resolve({ success: true });
++    }, 30 + Math.random() * 80);
++  });
++}
++
++// ============================================================
++// COMPENSATION FUNCTIONS (Undo operations)
++// ============================================================
++function compensateDebit(sagaId, fromAccount, amount) {
++  return new Promise((resolve) => {
++    setTimeout(() => {
++      console.log(`  [Account Service] COMPENSATING: Refunding ${amount} to ${fromAccount}`);
++      const account = accountDB.accounts.find(a => a.account_number === fromAccount);
++      if (account) {
++        account.balance += amount;
++        accountDB.transactions.push({
++          account_number: fromAccount, saga_id: sagaId, type: 'COMPENSATION',
++          amount, status: 'compensated', created_at: new Date().toISOString()
++        });
++      }
++      resolve({ success: true });
++    }, 20);
++  });
++}
++
++function compensatePayment(sagaId) {
++  return new Promise((resolve) => {
++    setTimeout(() => {
++      console.log(`  [Payment Service] COMPENSATING: Cancelling payment record`);
++      const payment = paymentDB.payments.find(p => p.saga_id === sagaId);
++      if (payment) payment.status = 'cancelled';
++      resolve({ success: true });
++    }, 20);
++  });
++}
++
++// ============================================================
++// SAGA ORCHESTRATOR
++// ============================================================
++async function executeSaga(sagaId, fromAccount, toAccount, amount) {
++  const saga = sagas.get(sagaId);
++  const startTime = Date.now();
++
++  console.log(`\n[Orchestrator] ===== SAGA STARTED =====`);
++  console.log(`  ID: ${sagaId}`);
++  console.log(`  Transfer: ${amount} USD from ${fromAccount} to ${toAccount}`);
++  console.log(`  Steps: ${SAGA_STEPS.join(' -> ')}\n`);
++
++  // Step 1: Payment Validation
++  saga.steps[0].status = 'running';
++  const step1Start = Date.now();
++  const payResult = await paymentValidation(sagaId, fromAccount, toAccount, amount);
++  saga.steps[0].duration = Date.now() - step1Start;
++
++  if (!payResult.success) {
++    saga.steps[0].status = 'failed';
++    saga.steps[0].error = payResult.error;
++    saga.status = 'FAILED';
++    saga.completedAt = new Date().toISOString();
++    saga.totalDuration = Date.now() - startTime;
++    console.log(`  [Orchestrator] Step 1 FAILED: ${payResult.error}`);
++    console.log(`  [Orchestrator] No compensation needed (first step)\n`);
++    eventLog.push({ sagaId, event: 'SAGA_FAILED', step: 'PAYMENT_VALIDATION', error: payResult.error, timestamp: new Date().toISOString() });
++    return;
++  }
++  saga.steps[0].status = 'completed';
++  console.log(`  [Orchestrator] Step 1 PASSED: Payment validated`);
++  eventLog.push({ sagaId, event: 'STEP_COMPLETED', step: 'PAYMENT_VALIDATION', timestamp: new Date().toISOString() });
++
++  // Step 2: Debit
++  saga.steps[1].status = 'running';
++  const step2Start = Date.now();
++  const debitResult = await accountDebit(sagaId, fromAccount, amount);
++  saga.steps[1].duration = Date.now() - step2Start;
++
++  if (!debitResult.success) {
++    saga.steps[1].status = 'failed';
++    saga.steps[1].error = debitResult.error;
++    saga.status = 'COMPENSATING';
++    console.log(`  [Orchestrator] Step 2 FAILED: ${debitResult.error}`);
++    console.log(`  [Orchestrator] Starting compensation...\n`);
++    eventLog.push({ sagaId, event: 'STEP_FAILED', step: 'DEBIT', error: debitResult.error, timestamp: new Date().toISOString() });
++
++    // Compensate step 1
++    await compensatePayment(sagaId);
++    saga.status = 'COMPENSATED';
++    saga.completedAt = new Date().toISOString();
++    saga.totalDuration = Date.now() - startTime;
++    eventLog.push({ sagaId, event: 'SAGA_COMPENSATED', timestamp: new Date().toISOString() });
++    console.log(`  [Orchestrator] SAGA COMPENSATED - All changes rolled back\n`);
++    return;
++  }
++  saga.steps[1].status = 'completed';
++  console.log(`  [Orchestrator] Step 2 PASSED: Account debited`);
++  eventLog.push({ sagaId, event: 'STEP_COMPLETED', step: 'DEBIT', timestamp: new Date().toISOString() });
++
++  // Step 3: Credit
++  saga.steps[2].status = 'running';
++  const step3Start = Date.now();
++  const creditResult = await accountCredit(sagaId, toAccount, amount);
++  saga.steps[2].duration = Date.now() - step3Start;
++
++  if (!creditResult.success) {
++    saga.steps[2].status = 'failed';
++    saga.steps[2].error = creditResult.error;
++    saga.status = 'COMPENSATING';
++    console.log(`  [Orchestrator] Step 3 FAILED: ${creditResult.error}`);
++    console.log(`  [Orchestrator] Starting compensation (reverse order)...\n`);
++    eventLog.push({ sagaId, event: 'STEP_FAILED', step: 'CREDIT', error: creditResult.error, timestamp: new Date().toISOString() });
++
++    // Compensate step 2 then step 1
++    await compensateDebit(sagaId, fromAccount, amount);
++    await compensatePayment(sagaId);
++    saga.status = 'COMPENSATED';
++    saga.completedAt = new Date().toISOString();
++    saga.totalDuration = Date.now() - startTime;
++    eventLog.push({ sagaId, event: 'SAGA_COMPENSATED', timestamp: new Date().toISOString() });
++    console.log(`  [Orchestrator] SAGA COMPENSATED - All changes rolled back\n`);
++    return;
++  }
++  saga.steps[2].status = 'completed';
++  console.log(`  [Orchestrator] Step 3 PASSED: Account credited`);
++  eventLog.push({ sagaId, event: 'STEP_COMPLETED', step: 'CREDIT', timestamp: new Date().toISOString() });
++
++  // Step 4: Notification (fire-and-forget)
++  saga.steps[3].status = 'completed';
++  saga.steps[3].duration = 5;
++  notifications.push({
++    saga_id: sagaId, type: 'TRANSFER_SUCCESS', recipient: fromAccount,
++    message: `Transfer of ${amount} USD to ${toAccount} completed successfully`,
++    timestamp: new Date().toISOString()
++  });
++  console.log(`  [Notification] Sent success notification to ${fromAccount}`);
++  eventLog.push({ sagaId, event: 'STEP_COMPLETED', step: 'NOTIFICATION', timestamp: new Date().toISOString() });
++
++  // Success!
++  saga.status = 'COMPLETED';
++  saga.completedAt = new Date().toISOString();
++  saga.totalDuration = Date.now() - startTime;
++  eventLog.push({ sagaId, event: 'SAGA_COMPLETED', duration: saga.totalDuration, timestamp: new Date().toISOString() });
++
++  console.log(`\n[Orchestrator] ===== SAGA COMPLETED =====`);
++  console.log(`  Duration: ${saga.totalDuration}ms`);
++  console.log(`  No locks were held during execution`);
++  console.log(`  ========================================\n`);
++}
++
++// ============================================================
++// API ROUTES
++// ============================================================
++
++// Initiate transfer
++app.post('/transfer', (req, res) => {
++  const { fromAccount, toAccount, amount } = req.body;
++
++  if (!fromAccount || !toAccount || !amount) {
++    return res.status(400).json({ error: 'Missing required fields: fromAccount, toAccount, amount' });
++  }
++
++  const sagaId = uuidv4();
++  const saga = {
++    id: sagaId,
++    fromAccount,
++    toAccount,
++    amount: parseFloat(amount),
++    status: 'STARTED',
++    steps: SAGA_STEPS.map(name => ({ name, status: 'pending', duration: null, error: null })),
++    createdAt: new Date().toISOString(),
++    completedAt: null,
++    totalDuration: null
++  };
++  sagas.set(sagaId, saga);
++
++  // Execute saga asynchronously (non-blocking)
++  executeSaga(sagaId, fromAccount, toAccount, parseFloat(amount));
++
++  res.status(202).json({
++    sagaId,
++    status: 'STARTED',
++    message: 'Transfer saga initiated. Track status via GET /transfer/:sagaId'
++  });
++});
++
++// Get saga status
++app.get('/transfer/:sagaId', (req, res) => {
++  const saga = sagas.get(req.params.sagaId);
++  if (!saga) return res.status(404).json({ error: 'Saga not found' });
++  res.json(saga);
++});
++
++// List all transfers
++app.get('/transfers', (req, res) => {
++  res.json(Array.from(sagas.values()).reverse());
++});
++
++// Get accounts
++app.get('/accounts', (req, res) => {
++  res.json(accountDB.accounts);
++});
++
++// Get account transactions
++app.get('/accounts/:accountNumber/transactions', (req, res) => {
++  const txns = accountDB.transactions.filter(t => t.account_number === req.params.accountNumber);
++  res.json(txns.reverse());
++});
++
++// Get payments
++app.get('/payments', (req, res) => {
++  res.json(paymentDB.payments);
++});
++
++// Get notifications
++app.get('/notifications', (req, res) => {
++  res.json(notifications);
++});
++
++// Event log
++app.get('/events', (req, res) => {
++  res.json(eventLog.slice(-50).reverse());
++});
++
++// Health
++app.get('/health', (req, res) => {
++  res.json({ status: 'ok', service: 'saga-pattern', activeSagas: sagas.size });
++});
++
++// ============================================================
++// START
++// ============================================================
++const PORT = process.env.PORT || 3000;
++app.listen(PORT, () => {
++  console.log(`\n[Saga Pattern Service] Running on http://localhost:${PORT}`);
++  console.log(`  POST /transfer          - Initiate a bank transfer`);
++  console.log(`  GET  /transfer/:sagaId  - Check transfer status`);
++  console.log(`  GET  /transfers         - List all transfers`);
++  console.log(`  GET  /accounts          - View account balances`);
++  console.log(`  GET  /notifications     - View sent notifications`);
++  console.log(`  GET  /events            - View event log\n`);
++  console.log(`  Initial Accounts:`);
++  accountDB.accounts.forEach(a => console.log(`    ${a.account_number} (${a.owner_name}): $${a.balance.toFixed(2)}`));
++  console.log('');
++});
++

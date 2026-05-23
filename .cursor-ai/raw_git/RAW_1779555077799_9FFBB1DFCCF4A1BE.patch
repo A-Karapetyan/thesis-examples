@@ -1,0 +1,10 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -213,3 +213,3 @@
+-app.get('/transfer/:sagaId', (req, res) => {
+-  const saga = sagaDB.findOne('sagas', s => s.saga_id === req.params.sagaId);
+-  if (!saga) return res.status(404).json({ error: 'Saga not found' });
++app.get('/transfer/:sagaId', async (req, res) => {
++  const [sagas] = await db.orchPool.query('SELECT * FROM sagas WHERE saga_id = ?', [req.params.sagaId]);
++  if (sagas.length === 0) return res.status(404).json({ error: 'Saga not found' });

@@ -1,0 +1,6 @@
+diff --git a/two-phase-commit/package.json b/two-phase-commit/package.json
+--- a/two-phase-commit/package.json
++++ b/two-phase-commit/package.json
+@@ -4,1 +4,1 @@
+-  "description": "Two-Phase Commit Bank Transfer - All services in one process for easy demo",
++  "description": "Two-Phase Commit Bank Transfer with MySQL storage",

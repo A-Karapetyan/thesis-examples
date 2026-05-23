@@ -1,0 +1,24 @@
+diff --git a/two-phase-commit/db.js b/two-phase-commit/db.js
+--- a/two-phase-commit/db.js
++++ b/two-phase-commit/db.js
+@@ -39,6 +39,14 @@
+-  getTable(tableName) {
+-    if (!this.data[tableName]) {
+-      this.data[tableName] = [];
+-    }
+-    return this.data[tableName];
+-  }
++  await accountPool.query(`
++    CREATE TABLE IF NOT EXISTS transaction_log (
++      id INT AUTO_INCREMENT PRIMARY KEY,
++      transaction_id VARCHAR(50) NOT NULL,
++      account_number VARCHAR(20),
++      operation VARCHAR(20),
++      amount DECIMAL(15,2),
++      phase VARCHAR(20) NOT NULL,
++      status VARCHAR(20) NOT NULL,
++      reason TEXT,
++      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
++      INDEX idx_txn (transaction_id)
++    )
++  `);

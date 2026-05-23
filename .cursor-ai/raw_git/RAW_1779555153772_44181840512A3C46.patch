@@ -1,0 +1,12 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -240,4 +240,4 @@
+-app.get('/transfer/:transactionId', (req, res) => {
+-  const txn = coordinatorDB.findOne('transactions', t => t.transaction_id === req.params.transactionId);
+-  if (!txn) return res.status(404).json({ error: 'Transaction not found' });
+-  res.json(txn);
++app.get('/transfer/:transactionId', async (req, res) => {
++  const [rows] = await db.coordinatorPool.query('SELECT * FROM transactions WHERE transaction_id = ?', [req.params.transactionId]);
++  if (rows.length === 0) return res.status(404).json({ error: 'Transaction not found' });
++  res.json(rows[0]);

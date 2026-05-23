@@ -1,0 +1,9 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -257,2 +257,3 @@
+-app.get('/health', (req, res) => {
+-  res.json({ status: 'ok', service: 'saga-pattern', totalSagas: sagaDB.findAll('sagas').length, databases: ['account_service.json', 'payment_service.json', 'notification_service.json', 'saga_orchestrator.json'] });
++app.get('/health', async (req, res) => {
++  const [rows] = await db.orchPool.query('SELECT COUNT(*) as cnt FROM sagas');
++  res.json({ status: 'ok', service: 'saga-pattern', database: 'MySQL', totalSagas: rows[0].cnt, databases: ['saga_account_service', 'saga_payment_service', 'saga_notification_service', 'saga_orchestrator'] });

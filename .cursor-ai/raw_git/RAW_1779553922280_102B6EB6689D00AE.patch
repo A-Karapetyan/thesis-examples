@@ -1,0 +1,8 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -33,3 +33,1 @@
+-const transactions = new Map();
+-const transactionLog = [];
+-let transferAttemptCount = 0;
++let transferAttemptCount = coordinatorDB.findAll('transactions').length;

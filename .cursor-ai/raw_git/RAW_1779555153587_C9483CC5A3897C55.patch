@@ -1,0 +1,12 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -122,3 +122,5 @@
+-    setTimeout(() => {
+-      paymentDB.insert('payments', { transaction_id: transactionId, from_account: fromAccount, to_account: toAccount, amount, status: 'completed' });
+-      paymentDB.insert('transaction_log', { transaction_id: transactionId, phase: 'COMMIT', status: 'COMMITTED' });
++    setTimeout(async () => {
++      await db.paymentPool.query('INSERT INTO payments (transaction_id, from_account, to_account, amount, status) VALUES (?,?,?,?,?)',
++        [transactionId, fromAccount, toAccount, amount, 'completed']);
++      await db.paymentPool.query('INSERT INTO transaction_log (transaction_id, phase, status) VALUES (?,?,?)', [transactionId, 'COMMIT', 'COMMITTED']);
++

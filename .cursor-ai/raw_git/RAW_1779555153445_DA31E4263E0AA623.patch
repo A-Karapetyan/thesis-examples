@@ -1,0 +1,14 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -1,10 +1,0 @@
+-// Seed accounts if empty
+-function seedAccounts() {
+-  const accounts = accountDB.findAll('accounts');
+-  if (accounts.length === 0) {
+-    accountDB.insert('accounts', { account_number: 'ACC-001', owner_name: 'Alice Johnson', balance: 10000.00, currency: 'USD', locked: false, lock_transaction_id: null });
+-    accountDB.insert('accounts', { account_number: 'ACC-002', owner_name: 'Bob Smith', balance: 5000.00, currency: 'USD', locked: false, lock_transaction_id: null });
+-    accountDB.insert('accounts', { account_number: 'ACC-003', owner_name: 'Charlie Brown', balance: 7500.00, currency: 'USD', locked: false, lock_transaction_id: null });
+-    console.log('[DB] Seeded initial accounts');
+-  }
+-}

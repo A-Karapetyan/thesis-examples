@@ -1,0 +1,11 @@
+diff --git a/two-phase-commit/db.js b/two-phase-commit/db.js
+--- a/two-phase-commit/db.js
++++ b/two-phase-commit/db.js
+@@ -125,4 +125,3 @@
+-  reset() {
+-    this.data = {};
+-    this._save();
+-  }
++  console.log('[MySQL] All databases and tables initialized');
++
++  return { accountPool, paymentPool, coordinatorPool };

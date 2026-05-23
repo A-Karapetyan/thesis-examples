@@ -1,0 +1,6 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -309,1 +309,1 @@
+-  res.json(eventLog.slice(-50).reverse());
++  res.json(sagaDB.findAll('events').slice(-50).reverse());

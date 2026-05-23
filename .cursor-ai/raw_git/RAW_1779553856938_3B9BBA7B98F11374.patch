@@ -1,0 +1,6 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -62,1 +62,1 @@
+-      paymentDB.payments.push({
++      paymentDB.insert('payments', {

@@ -1,0 +1,10 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -233,3 +233,3 @@
+-  console.log(`  Phase 2 (${txn.phases.decision}):    ${phase2Duration}ms`);
+-  console.log(`  Total:                    ${txn.timing.total}ms`);
+-  console.log(`  Resources were locked for: ${txn.timing.total}ms`);
++  console.log(`  Phase 2 (${decision}):    ${Date.now() - phase2Start}ms`);
++  console.log(`  Total:                    ${totalDuration}ms`);
++  console.log(`  Resources were locked for: ${totalDuration}ms`);

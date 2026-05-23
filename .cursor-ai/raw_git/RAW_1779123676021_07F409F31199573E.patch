@@ -1,0 +1,22 @@
+diff --git a/start-all.bat b/start-all.bat
+--- a/start-all.bat
++++ b/start-all.bat
+@@ -1,0 +1,18 @@
++@echo off
++echo Starting all services...
++echo.
++
++start "Saga Pattern - Port 3000" cmd /c "cd /d %~dp0saga-pattern && node server.js"
++echo [OK] Saga Pattern Service started on http://localhost:3000
++
++start "2PC Pattern - Port 4000" cmd /c "cd /d %~dp0two-phase-commit && node server.js"
++echo [OK] 2PC Pattern Service started on http://localhost:4000
++
++start "UI Dashboard - Port 8080" cmd /c "cd /d %~dp0ui && node server.js"
++echo [OK] UI Dashboard started on http://localhost:8080
++
++echo.
++echo All services running! Opening browser...
++timeout /t 2 /nobreak >nul
++start http://localhost:8080
++

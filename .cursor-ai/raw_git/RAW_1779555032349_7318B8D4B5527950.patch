@@ -1,0 +1,24 @@
+diff --git a/saga-pattern/db.js b/saga-pattern/db.js
+--- a/saga-pattern/db.js
++++ b/saga-pattern/db.js
+@@ -45,10 +45,10 @@
+-  insert(tableName, record) {
+-    if (!this.data[tableName]) {
+-      this.data[tableName] = [];
+-    }
+-    record.id = this.data[tableName].length + 1;
+-    record.created_at = record.created_at || new Date().toISOString();
+-    this.data[tableName].push(record);
+-    this._save();
+-    return record;
+-  }
++  await accountPool.query(`
++    CREATE TABLE IF NOT EXISTS accounts (
++      id INT AUTO_INCREMENT PRIMARY KEY,
++      account_number VARCHAR(20) UNIQUE NOT NULL,
++      owner_name VARCHAR(100) NOT NULL,
++      balance DECIMAL(15,2) NOT NULL DEFAULT 0.00,
++      currency VARCHAR(3) DEFAULT 'USD',
++      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
++    )
++  `);

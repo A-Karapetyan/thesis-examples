@@ -1,0 +1,8 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -32,1 +32,3 @@
+-      // Simulate failure on every 3rd transfer attempt (CREDIT side)
++      const account = rows[0];
++
++      // Simulate failure on every 3rd attempt (CREDIT side)

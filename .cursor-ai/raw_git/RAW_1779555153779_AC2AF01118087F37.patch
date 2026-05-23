@@ -1,0 +1,17 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -246,8 +246,5 @@
+-app.get('/transfers', (req, res) => {
+-  const txns = coordinatorDB.findAll('transactions').map(t => ({
+-    id: t.transaction_id,
+-    fromAccount: t.from_account,
+-    toAccount: t.to_account,
+-    amount: t.amount,
+-    status: t.status,
+-    decision: t.decision,
++app.get('/transfers', async (req, res) => {
++  const [rows] = await db.coordinatorPool.query('SELECT * FROM transactions ORDER BY id DESC LIMIT 50');
++  res.json(rows.map(t => ({
++    id: t.transaction_id, fromAccount: t.from_account, toAccount: t.to_account,
++    amount: parseFloat(t.amount), status: t.status, decision: t.decision,

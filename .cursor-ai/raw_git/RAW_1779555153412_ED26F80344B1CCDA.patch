@@ -1,0 +1,12 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -15,6 +15,2 @@
+-// ============================================================
+-// DATABASES (separate DB per service +ÛGÈºG«• database-per-service pattern)
+-// ============================================================
+-const accountDB = new JsonDatabase('account_service');
+-const paymentDB = new JsonDatabase('payment_service');
+-const coordinatorDB = new JsonDatabase('coordinator');
++let db; // { accountPool, paymentPool, coordinatorPool }
++let transferAttemptCount = 0;

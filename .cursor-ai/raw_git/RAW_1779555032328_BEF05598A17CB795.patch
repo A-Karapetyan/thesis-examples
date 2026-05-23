@@ -1,0 +1,6 @@
+diff --git a/saga-pattern/db.js b/saga-pattern/db.js
+--- a/saga-pattern/db.js
++++ b/saga-pattern/db.js
+@@ -18,0 +18,2 @@
++  return pool;
++}

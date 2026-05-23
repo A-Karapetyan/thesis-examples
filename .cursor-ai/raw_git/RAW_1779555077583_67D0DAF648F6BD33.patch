@@ -1,0 +1,11 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -84,5 +84,2 @@
+-      const account = accountDB.findOne('accounts', a => a.account_number === toAccount);
+-      if (!account) {
+-        resolve({ success: false, error: `Account ${toAccount} not found` });
+-        return;
+-      }
++      const [rows] = await db.accountPool.query('SELECT id FROM accounts WHERE account_number = ?', [toAccount]);
++      if (rows.length === 0) { resolve({ success: false, error: `Account ${toAccount} not found` }); return; }

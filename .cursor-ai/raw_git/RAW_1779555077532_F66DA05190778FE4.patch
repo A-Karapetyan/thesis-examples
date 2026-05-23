@@ -1,0 +1,12 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -32,4 +32,4 @@
+-      paymentDB.insert('payments', {
+-        saga_id: sagaId, from_account: fromAccount, to_account: toAccount,
+-        amount, status: 'approved'
+-      });
++      await db.paymentPool.query(
++        'INSERT INTO payments (saga_id, from_account, to_account, amount, status) VALUES (?, ?, ?, ?, ?)',
++        [sagaId, fromAccount, toAccount, amount, 'approved']
++      );

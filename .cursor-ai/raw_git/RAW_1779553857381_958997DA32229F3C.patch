@@ -1,0 +1,13 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -257,1 +257,8 @@
+-  // Execute saga asynchronously (non-blocking)
++  sagaDB.insert('sagas', {
++    saga_id: sagaId, from_account: fromAccount, to_account: toAccount,
++    amount: parseFloat(amount), status: 'STARTED',
++    attempt_number: transferAttemptCount, will_fail: transferAttemptCount % 3 === 0,
++    completed_at: null, total_duration: null
++  });
++
++  // Execute saga asynchronously

@@ -1,0 +1,8 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -24,2 +24,2 @@
+-    setTimeout(() => {
+-      const account = accountDB.findOne('accounts', a => a.account_number === accountNumber);
++    setTimeout(async () => {
++      const [rows] = await db.accountPool.query('SELECT * FROM accounts WHERE account_number = ?', [accountNumber]);

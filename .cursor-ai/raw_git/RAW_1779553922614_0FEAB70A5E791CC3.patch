@@ -1,0 +1,9 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -170,4 +170,1 @@
+-  // ==========================================
+-  // PHASE 1: PREPARE (Voting Phase)
+-  // Resources are LOCKED during this phase!
+-  // ==========================================
++  // PHASE 1: PREPARE

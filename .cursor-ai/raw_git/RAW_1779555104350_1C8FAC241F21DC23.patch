@@ -1,0 +1,19 @@
+diff --git a/two-phase-commit/db.js b/two-phase-commit/db.js
+--- a/two-phase-commit/db.js
++++ b/two-phase-commit/db.js
+@@ -26,3 +26,12 @@
+-  _save() {
+-    fs.writeFileSync(this.dbPath, JSON.stringify(this.data, null, 2), 'utf8');
+-  }
++  await accountPool.query(`
++    CREATE TABLE IF NOT EXISTS accounts (
++      id INT AUTO_INCREMENT PRIMARY KEY,
++      account_number VARCHAR(20) UNIQUE NOT NULL,
++      owner_name VARCHAR(100) NOT NULL,
++      balance DECIMAL(15,2) NOT NULL DEFAULT 0.00,
++      currency VARCHAR(3) DEFAULT 'USD',
++      locked BOOLEAN DEFAULT FALSE,
++      lock_transaction_id VARCHAR(50) NULL,
++      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
++    )
++  `);

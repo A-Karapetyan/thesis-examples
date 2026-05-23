@@ -1,0 +1,8 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -157,3 +157,1 @@
+-    sagaDB.update('sagas', s => s.saga_id === sagaId, { status: 'COMPENSATED', completed_at: new Date().toISOString(), total_duration: Date.now() - startTime });
+-    sagaDB.insert('events', { saga_id: sagaId, step: 'COMPENSATION', status: 'COMPLETED' });
+-    console.log(`  [Orchestrator] SAGA COMPENSATED - All changes rolled back\n`);
++    await db.orchPool.query("UPDATE sagas SET status = 'COMPENSATED', completed_at = NOW(), total_duration = ? WHERE saga_id = ?", [Date.now() - startTime, sagaId]);

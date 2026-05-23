@@ -1,0 +1,5 @@
+diff --git a/saga-pattern/package.json b/saga-pattern/package.json
+--- a/saga-pattern/package.json
++++ b/saga-pattern/package.json
+@@ -12,0 +12,1 @@
++    "mysql2": "^3.11.0",

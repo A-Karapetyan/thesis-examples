@@ -1,0 +1,9 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -320,1 +320,4 @@
+-  res.json(transactionLog.slice(-50).reverse());
++  const accountLogs = accountDB.findAll('transaction_log');
++  const paymentLogs = paymentDB.findAll('transaction_log');
++  const allLogs = [...accountLogs, ...paymentLogs].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
++  res.json(allLogs.slice(0, 50));

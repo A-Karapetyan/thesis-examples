@@ -1,0 +1,6 @@
+diff --git a/start-all.bat b/start-all.bat
+--- a/start-all.bat
++++ b/start-all.bat
+@@ -26,1 +26,1 @@
+-echo [OK] Saga Pattern Service started on http://localhost:3000
++echo [OK] Saga Pattern Service starting on http://localhost:3000

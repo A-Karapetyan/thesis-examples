@@ -1,0 +1,9 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -247,2 +247,3 @@
+-app.get('/notifications', (req, res) => {
+-  res.json(notificationDB.findAll('notifications'));
++app.get('/notifications', async (req, res) => {
++  const [rows] = await db.notifPool.query('SELECT * FROM notifications ORDER BY id DESC');
++  res.json(rows);

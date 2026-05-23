@@ -1,0 +1,23 @@
+diff --git a/two-phase-commit/db.js b/two-phase-commit/db.js
+--- a/two-phase-commit/db.js
++++ b/two-phase-commit/db.js
+@@ -17,11 +17,8 @@
+-  _load() {
+-    try {
+-      if (fs.existsSync(this.dbPath)) {
+-        const raw = fs.readFileSync(this.dbPath, 'utf8');
+-        this.data = JSON.parse(raw);
+-      }
+-    } catch (err) {
+-      console.error(`[DB] Error loading ${this.dbPath}:`, err.message);
+-      this.data = {};
+-    }
+-  }
++  // Account Service DB
++  const accountPool = mysql.createPool({
++    host: process.env.DB_HOST || 'localhost',
++    port: parseInt(process.env.DB_PORT || '3306'),
++    user: process.env.DB_USER || 'root',
++    password: process.env.DB_PASSWORD || 'root',
++    database: 'tpc_account_service'
++  });

@@ -1,0 +1,16 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -295,1 +295,11 @@
+-  res.json(Array.from(transactions.values()).reverse());
++  const txns = coordinatorDB.findAll('transactions').map(t => ({
++    id: t.transaction_id,
++    fromAccount: t.from_account,
++    toAccount: t.to_account,
++    amount: t.amount,
++    status: t.status,
++    decision: t.decision,
++    timing: { phase1: t.phase1_duration, phase2: t.phase2_duration, total: t.total_duration },
++    createdAt: t.created_at
++  }));
++  res.json(txns.reverse());

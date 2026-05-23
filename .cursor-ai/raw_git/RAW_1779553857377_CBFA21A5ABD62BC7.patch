@@ -1,0 +1,18 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -1,14 +1,0 @@
+-  const saga = {
+-    id: sagaId,
+-    fromAccount,
+-    toAccount,
+-    amount: parseFloat(amount),
+-    status: 'STARTED',
+-    attemptNumber: transferAttemptCount,
+-    willFail: transferAttemptCount % 3 === 0,
+-    steps: SAGA_STEPS.map(name => ({ name, status: 'pending', duration: null, error: null })),
+-    createdAt: new Date().toISOString(),
+-    completedAt: null,
+-    totalDuration: null
+-  };
+-  sagas.set(sagaId, saga);

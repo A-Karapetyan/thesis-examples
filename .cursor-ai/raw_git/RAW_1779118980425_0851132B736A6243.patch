@@ -1,0 +1,11 @@
+diff --git a/saga-pattern/account-service/Dockerfile b/saga-pattern/account-service/Dockerfile
+--- a/saga-pattern/account-service/Dockerfile
++++ b/saga-pattern/account-service/Dockerfile
+@@ -1,0 +1,7 @@
++FROM node:18-alpine
++WORKDIR /app
++COPY package.json ./
++RUN npm install --production
++COPY . .
++CMD ["node", "index.js"]
++

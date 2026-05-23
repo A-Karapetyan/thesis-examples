@@ -1,0 +1,13 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -86,5 +86,4 @@
+-    setTimeout(() => {
+-      const account = accountDB.findOne('accounts', a => a.account_number === accountNumber);
+-      if (account && account.lock_transaction_id === transactionId) {
+-        accountDB.update('accounts', a => a.account_number === accountNumber, { locked: false, lock_transaction_id: null });
+-      }
++    setTimeout(async () => {
++      await db.accountPool.query('UPDATE accounts SET locked = FALSE, lock_transaction_id = NULL WHERE account_number = ? AND lock_transaction_id = ?', [accountNumber, transactionId]);
++      await db.accountPool.query('INSERT INTO transaction_log (transaction_id, account_number, operation, amount, phase, status) VALUES (?,?,?,?,?,?)',
++        [transactionId, accountNumber, operation, amount, 'ABORT', 'ABORTED']);

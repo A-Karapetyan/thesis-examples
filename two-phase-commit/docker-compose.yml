@@ -1,0 +1,60 @@
+version: '3.8'
+
+services:
+  postgres-account:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: account_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5435:5432"
+    volumes:
+      - tpc_account_data:/var/lib/postgresql/data
+
+  postgres-payment:
+    image: postgres:15
+    environment:
+      POSTGRES_DB: payment_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5436:5432"
+    volumes:
+      - tpc_payment_data:/var/lib/postgresql/data
+
+  account-service:
+    build: ./account-service
+    ports:
+      - "4001:4001"
+    environment:
+      PORT: 4001
+      DATABASE_URL: postgres://postgres:postgres@postgres-account:5432/account_db
+    depends_on:
+      - postgres-account
+
+  payment-service:
+    build: ./payment-service
+    ports:
+      - "4002:4002"
+    environment:
+      PORT: 4002
+      DATABASE_URL: postgres://postgres:postgres@postgres-payment:5432/payment_db
+    depends_on:
+      - postgres-payment
+
+  coordinator:
+    build: ./coordinator
+    ports:
+      - "4000:4000"
+    environment:
+      PORT: 4000
+      ACCOUNT_SERVICE_URL: http://account-service:4001
+      PAYMENT_SERVICE_URL: http://payment-service:4002
+    depends_on:
+      - account-service
+      - payment-service
+
+volumes:
+  tpc_account_data:
+  tpc_payment_data:

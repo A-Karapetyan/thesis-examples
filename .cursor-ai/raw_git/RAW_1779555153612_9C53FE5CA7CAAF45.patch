@@ -1,0 +1,9 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -2,5 +2,0 @@
+-    coordinatorDB.update('transactions', t => t.transaction_id === transactionId, {
+-      status: 'COMMITTED', decision, phase1_duration: phase1Duration,
+-      phase2_duration: Date.now() - phase2Start, total_duration: Date.now() - startTime,
+-      completed_at: new Date().toISOString()
+-    });

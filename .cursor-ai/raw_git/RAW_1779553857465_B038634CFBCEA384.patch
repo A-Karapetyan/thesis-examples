@@ -1,0 +1,6 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -277,1 +277,1 @@
+-  const saga = sagas.get(req.params.sagaId);
++  const saga = sagaDB.findOne('sagas', s => s.saga_id === req.params.sagaId);

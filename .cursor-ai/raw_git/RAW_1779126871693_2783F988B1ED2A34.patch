@@ -1,0 +1,9 @@
+diff --git a/generate-presentation.js b/generate-presentation.js
+--- a/generate-presentation.js
++++ b/generate-presentation.js
+@@ -6,4 +6,1 @@
+-pptx.defineSection({ title: 'Introduction' });
+-pptx.defineSection({ title: 'Patterns' });
+-pptx.defineSection({ title: 'Demo' });
+-pptx.defineSection({ title: 'Results' });
++// Sections defined via slide options

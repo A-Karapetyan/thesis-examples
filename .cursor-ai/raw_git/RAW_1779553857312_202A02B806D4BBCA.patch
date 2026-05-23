@@ -1,0 +1,7 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -229,2 +229,1 @@
+-    message: `Transfer of ${amount} USD to ${toAccount} completed successfully`,
+-    timestamp: new Date().toISOString()
++    message: `Transfer of ${amount} USD to ${toAccount} completed successfully`

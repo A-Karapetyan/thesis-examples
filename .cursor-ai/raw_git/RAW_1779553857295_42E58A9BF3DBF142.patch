@@ -1,0 +1,5 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -1,1 +1,0 @@
+-  eventLog.push({ sagaId, event: 'STEP_COMPLETED', step: 'CREDIT', timestamp: new Date().toISOString() });

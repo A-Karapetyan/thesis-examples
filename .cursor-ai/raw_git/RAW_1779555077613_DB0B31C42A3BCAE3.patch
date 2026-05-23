@@ -1,0 +1,6 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -119,1 +119,1 @@
+-      paymentDB.update('payments', p => p.saga_id === sagaId, { status: 'cancelled' });
++      await db.paymentPool.query("UPDATE payments SET status = 'cancelled' WHERE saga_id = ?", [sagaId]);

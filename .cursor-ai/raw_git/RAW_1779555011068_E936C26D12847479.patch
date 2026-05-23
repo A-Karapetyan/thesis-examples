@@ -1,0 +1,6 @@
+diff --git a/saga-pattern/package.json b/saga-pattern/package.json
+--- a/saga-pattern/package.json
++++ b/saga-pattern/package.json
+@@ -4,1 +4,1 @@
+-  "description": "Saga Pattern Bank Transfer - All services in one process for easy demo",
++  "description": "Saga Pattern Bank Transfer with MySQL storage",

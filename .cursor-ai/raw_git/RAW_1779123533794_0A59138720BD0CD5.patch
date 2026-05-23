@@ -1,0 +1,8 @@
+diff --git a/ui/public/app.js b/ui/public/app.js
+--- a/ui/public/app.js
++++ b/ui/public/app.js
+@@ -2,2 +2,2 @@
+-const SAGA_ACCOUNTS = 'http://localhost:3001';
+-const SAGA_NOTIFICATIONS = 'http://localhost:3003';
++const SAGA_ACCOUNTS = 'http://localhost:3000';
++const SAGA_NOTIFICATIONS = 'http://localhost:3000';

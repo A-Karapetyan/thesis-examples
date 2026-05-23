@@ -1,0 +1,7 @@
+diff --git a/saga-pattern/package.json b/saga-pattern/package.json
+--- a/saga-pattern/package.json
++++ b/saga-pattern/package.json
+@@ -7,1 +7,2 @@
+-    "start": "node server.js"
++    "start": "node server.js",
++    "setup-db": "node setup-db.js"

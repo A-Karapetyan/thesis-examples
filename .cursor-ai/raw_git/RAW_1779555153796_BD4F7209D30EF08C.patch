@@ -1,0 +1,12 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -256,5 +256,3 @@
+-app.get('/accounts', (req, res) => {
+-  res.json(accountDB.findAll('accounts').map(a => ({
+-    account_number: a.account_number, owner_name: a.owner_name,
+-    balance: a.balance, currency: a.currency, locked: a.locked
+-  })));
++app.get('/accounts', async (req, res) => {
++  const [rows] = await db.accountPool.query('SELECT account_number, owner_name, balance, currency, locked FROM accounts ORDER BY id');
++  res.json(rows.map(a => ({ ...a, balance: parseFloat(a.balance) })));

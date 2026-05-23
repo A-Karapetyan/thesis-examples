@@ -1,0 +1,6 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -21,1 +21,1 @@
+-// SERVICE: Payment Validation
++// SERVICE: Payment Validation (uses saga_payment_service DB)

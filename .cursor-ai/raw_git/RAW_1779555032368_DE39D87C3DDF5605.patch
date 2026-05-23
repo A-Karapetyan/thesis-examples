@@ -1,0 +1,25 @@
+diff --git a/saga-pattern/db.js b/saga-pattern/db.js
+--- a/saga-pattern/db.js
++++ b/saga-pattern/db.js
+@@ -90,9 +90,12 @@
+-  update(tableName, predicate, updates) {
+-    const table = this.getTable(tableName);
+-    const item = table.find(predicate);
+-    if (item) {
+-      Object.assign(item, updates);
+-      this._save();
+-    }
+-    return item;
+-  }
++  await paymentPool.query(`
++    CREATE TABLE IF NOT EXISTS payments (
++      id INT AUTO_INCREMENT PRIMARY KEY,
++      saga_id VARCHAR(50) NOT NULL,
++      from_account VARCHAR(20) NOT NULL,
++      to_account VARCHAR(20) NOT NULL,
++      amount DECIMAL(15,2) NOT NULL,
++      status VARCHAR(20) DEFAULT 'pending',
++      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
++      INDEX idx_saga (saga_id)
++    )
++  `);

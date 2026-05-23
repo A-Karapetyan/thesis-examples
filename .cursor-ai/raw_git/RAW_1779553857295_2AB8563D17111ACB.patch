@@ -1,0 +1,10 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -226,4 +226,2 @@
+-  // Step 4: Notification (fire-and-forget)
+-  saga.steps[3].status = 'completed';
+-  saga.steps[3].duration = 5;
+-  notifications.push({
++  // Step 4: Notification
++  notificationDB.insert('notifications', {

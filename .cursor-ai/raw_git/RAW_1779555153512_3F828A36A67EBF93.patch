@@ -1,0 +1,10 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -70,3 +70,3 @@
+-        accountDB.update('accounts', a => a.account_number === accountNumber, { balance: account.balance - amount, locked: false, lock_transaction_id: null });
+-      } else if (operation === 'CREDIT') {
+-        accountDB.update('accounts', a => a.account_number === accountNumber, { balance: account.balance + amount, locked: false, lock_transaction_id: null });
++        await db.accountPool.query('UPDATE accounts SET balance = balance - ?, locked = FALSE, lock_transaction_id = NULL WHERE account_number = ?', [amount, accountNumber]);
++      } else {
++        await db.accountPool.query('UPDATE accounts SET balance = balance + ?, locked = FALSE, lock_transaction_id = NULL WHERE account_number = ?', [amount, accountNumber]);

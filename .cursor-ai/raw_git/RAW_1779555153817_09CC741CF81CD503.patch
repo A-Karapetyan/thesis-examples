@@ -1,0 +1,13 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -266,5 +266,4 @@
+-app.get('/transaction-log', (req, res) => {
+-  const accountLogs = accountDB.findAll('transaction_log');
+-  const paymentLogs = paymentDB.findAll('transaction_log');
+-  const allLogs = [...accountLogs, ...paymentLogs].sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+-  res.json(allLogs.slice(0, 50));
++app.get('/transaction-log', async (req, res) => {
++  const [accLogs] = await db.accountPool.query('SELECT * FROM transaction_log ORDER BY id DESC LIMIT 30');
++  const [payLogs] = await db.paymentPool.query('SELECT * FROM transaction_log ORDER BY id DESC LIMIT 20');
++  res.json([...accLogs, ...payLogs].sort((a, b) => new Date(b.created_at) - new Date(a.created_at)).slice(0, 50));

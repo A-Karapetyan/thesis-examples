@@ -1,0 +1,15 @@
+diff --git a/saga-pattern/db.js b/saga-pattern/db.js
+--- a/saga-pattern/db.js
++++ b/saga-pattern/db.js
+@@ -70,2 +70,9 @@
+-  findOne(tableName, predicate) {
+-    return this.getTable(tableName).find(predicate);
++  // Seed accounts
++  const [existing] = await accountPool.query('SELECT COUNT(*) as cnt FROM accounts');
++  if (existing[0].cnt === 0) {
++    await accountPool.query(`
++      INSERT INTO accounts (account_number, owner_name, balance) VALUES
++        ('ACC-001', 'Alice Johnson', 10000.00),
++        ('ACC-002', 'Bob Smith', 5000.00),
++        ('ACC-003', 'Charlie Brown', 7500.00)
++    `);

@@ -1,0 +1,11 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -108,0 +108,7 @@
++      // Simulate failure on every 3rd transfer attempt
++      if (transferAttemptCount % 3 === 0) {
++        console.log(`  [Account Service] !! SIMULATED FAILURE: Credit service temporarily unavailable`);
++        resolve({ success: false, error: 'Credit service temporarily unavailable (simulated failure every 3rd attempt)' });
++        return;
++      }
++

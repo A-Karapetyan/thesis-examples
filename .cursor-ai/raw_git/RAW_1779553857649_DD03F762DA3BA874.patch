@@ -1,0 +1,16 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -340,3 +340,9 @@
+-  console.log(`  GET  /events            - View event log\n`);
+-  console.log(`  Initial Accounts:`);
+-  accountDB.accounts.forEach(a => console.log(`    ${a.account_number} (${a.owner_name}): $${a.balance.toFixed(2)}`));
++  console.log(`  GET  /events            - View event log`);
++  console.log(`  POST /reset             - Reset all databases\n`);
++  console.log(`  Databases (database-per-service pattern):`);
++  console.log(`    - data/account_service.json   (Account Service DB)`);
++  console.log(`    - data/payment_service.json   (Payment Service DB)`);
++  console.log(`    - data/notification_service.json (Notification Service DB)`);
++  console.log(`    - data/saga_orchestrator.json (Orchestrator State DB)\n`);
++  console.log(`  Accounts:`);
++  accountDB.findAll('accounts').forEach(a => console.log(`    ${a.account_number} (${a.owner_name}): $${a.balance.toFixed(2)}`));

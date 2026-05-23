@@ -1,0 +1,8 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -1,4 +1,0 @@
+-      if (account.balance < amount) {
+-        resolve({ success: false, error: `Insufficient balance: ${account.balance} < ${amount}` });
+-        return;
+-      }

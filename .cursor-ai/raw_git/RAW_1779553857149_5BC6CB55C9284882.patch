@@ -1,0 +1,8 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -195,3 +195,1 @@
+-    saga.steps[1].status = 'failed';
+-    saga.steps[1].error = debitResult.error;
+-    saga.status = 'COMPENSATING';
++    sagaDB.update('sagas', s => s.saga_id === sagaId, { status: 'COMPENSATING' });

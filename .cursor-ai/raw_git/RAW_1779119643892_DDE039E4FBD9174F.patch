@@ -1,0 +1,11 @@
+diff --git a/saga-pattern/orchestrator/index.js b/saga-pattern/orchestrator/index.js
+--- a/saga-pattern/orchestrator/index.js
++++ b/saga-pattern/orchestrator/index.js
+@@ -7,0 +7,7 @@
++app.use((req, res, next) => {
++  res.header('Access-Control-Allow-Origin', '*');
++  res.header('Access-Control-Allow-Headers', 'Content-Type');
++  res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
++  if (req.method === 'OPTIONS') return res.sendStatus(200);
++  next();
++});

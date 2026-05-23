@@ -1,0 +1,15 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -359,3 +359,8 @@
+-  console.log(`  GET  /transaction-log      - View 2PC phase logs\n`);
+-  console.log(`  Initial Accounts:`);
+-  accountDB.accounts.forEach(a => console.log(`    ${a.account_number} (${a.owner_name}): $${a.balance.toFixed(2)}`));
++  console.log(`  GET  /transaction-log      - View 2PC phase logs`);
++  console.log(`  POST /reset                - Reset all databases\n`);
++  console.log(`  Databases (database-per-service pattern):`);
++  console.log(`    - data/account_service.json  (Account Service DB)`);
++  console.log(`    - data/payment_service.json  (Payment Service DB)`);
++  console.log(`    - data/coordinator.json      (Coordinator State DB)\n`);
++  console.log(`  Accounts:`);
++  accountDB.findAll('accounts').forEach(a => console.log(`    ${a.account_number} (${a.owner_name}): $${a.balance.toFixed(2)}`));

@@ -1,0 +1,7 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -184,2 +184,1 @@
+-  // Success
+-  sagaDB.update('sagas', s => s.saga_id === sagaId, { status: 'COMPLETED', completed_at: new Date().toISOString(), total_duration: Date.now() - startTime });
++  await db.orchPool.query("UPDATE sagas SET status = 'COMPLETED', completed_at = NOW(), total_duration = ? WHERE saga_id = ?", [Date.now() - startTime, sagaId]);

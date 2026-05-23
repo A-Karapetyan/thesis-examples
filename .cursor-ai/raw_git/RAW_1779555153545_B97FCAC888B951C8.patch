@@ -1,0 +1,6 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -24,1 +24,1 @@
+-    setTimeout(() => {
++    setTimeout(async () => {

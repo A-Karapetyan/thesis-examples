@@ -1,0 +1,13 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -15,7 +15,2 @@
+-// ============================================================
+-// DATABASES (separate DB per service +ÛGÈºG«• database-per-service pattern)
+-// ============================================================
+-const accountDB = new JsonDatabase('account_service');
+-const paymentDB = new JsonDatabase('payment_service');
+-const notificationDB = new JsonDatabase('notification_service');
+-const sagaDB = new JsonDatabase('saga_orchestrator');
++let db; // { accountPool, paymentPool, notifPool, orchPool }
++let transferAttemptCount = 0;

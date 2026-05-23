@@ -1,0 +1,10 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -180,5 +180,1 @@
+-    saga.steps[0].status = 'failed';
+-    saga.steps[0].error = payResult.error;
+-    saga.status = 'FAILED';
+-    saga.completedAt = new Date().toISOString();
+-    saga.totalDuration = Date.now() - startTime;
++    sagaDB.update('sagas', s => s.saga_id === sagaId, { status: 'FAILED', completed_at: new Date().toISOString(), total_duration: Date.now() - startTime });

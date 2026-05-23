@@ -1,0 +1,14 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -108,8 +108,2 @@
+-      if (amount <= 0) {
+-        resolve({ vote: 'NO', participant: 'payment', reason: 'Payment amount must be positive' });
+-        return;
+-      }
+-      if (fromAccount === toAccount) {
+-        resolve({ vote: 'NO', participant: 'payment', reason: 'Cannot transfer to the same account' });
+-        return;
+-      }
++      if (amount <= 0) { resolve({ vote: 'NO', participant: 'payment', reason: 'Payment amount must be positive' }); return; }
++      if (fromAccount === toAccount) { resolve({ vote: 'NO', participant: 'payment', reason: 'Cannot transfer to the same account' }); return; }

@@ -1,0 +1,16 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -18,8 +18,4 @@
+-const accountDB = {
+-  accounts: [
+-    { account_number: 'ACC-001', owner_name: 'Alice Johnson', balance: 10000.00, currency: 'USD' },
+-    { account_number: 'ACC-002', owner_name: 'Bob Smith', balance: 5000.00, currency: 'USD' },
+-    { account_number: 'ACC-003', owner_name: 'Charlie Brown', balance: 7500.00, currency: 'USD' }
+-  ],
+-  transactions: []
+-};
++const accountDB = new JsonDatabase('account_service');
++const paymentDB = new JsonDatabase('payment_service');
++const notificationDB = new JsonDatabase('notification_service');
++const sagaDB = new JsonDatabase('saga_orchestrator');

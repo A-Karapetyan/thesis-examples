@@ -1,0 +1,14 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -50,4 +50,6 @@
+-      const account = accountDB.findOne('accounts', a => a.account_number === fromAccount);
+-      if (!account) {
+-        resolve({ success: false, error: `Account ${fromAccount} not found` });
+-        return;
++      const [rows] = await db.accountPool.query(
++        'SELECT balance FROM accounts WHERE account_number = ? FOR UPDATE', [fromAccount]
++      );
++      if (rows.length === 0) { resolve({ success: false, error: `Account ${fromAccount} not found` }); return; }
++      if (parseFloat(rows[0].balance) < amount) {
++        resolve({ success: false, error: `Insufficient balance: ${rows[0].balance} < ${amount}` }); return;

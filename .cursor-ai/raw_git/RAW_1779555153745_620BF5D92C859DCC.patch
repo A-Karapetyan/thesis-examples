@@ -1,0 +1,19 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -230,12 +230,3 @@
+-    id: txn.transaction_id,
+-    fromAccount: txn.from_account,
+-    toAccount: txn.to_account,
+-    amount: txn.amount,
+-    status: txn.status,
+-    attemptNumber: txn.attempt_number,
+-    willFail: txn.will_fail,
+-    phases: {
+-      prepare: { duration: txn.phase1_duration, results: {} },
+-      decision: txn.decision,
+-      commit: { duration: txn.phase2_duration }
+-    },
++    id: txn.transaction_id, fromAccount: txn.from_account, toAccount: txn.to_account,
++    amount: parseFloat(txn.amount), status: txn.status, attemptNumber: txn.attempt_number, willFail: !!txn.will_fail,
++    phases: { prepare: { duration: txn.phase1_duration }, decision: txn.decision, commit: { duration: txn.phase2_duration } },

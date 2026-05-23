@@ -1,0 +1,24 @@
+diff --git a/saga-pattern/db.js b/saga-pattern/db.js
+--- a/saga-pattern/db.js
++++ b/saga-pattern/db.js
+@@ -103,12 +103,8 @@
+-  updateAll(tableName, predicate, updates) {
+-    const table = this.getTable(tableName);
+-    let count = 0;
+-    table.forEach(item => {
+-      if (predicate(item)) {
+-        Object.assign(item, updates);
+-        count++;
+-      }
+-    });
+-    if (count > 0) this._save();
+-    return count;
+-  }
++  // Initialize tables for Notification Service
++  const notifPool = mysql.createPool({
++    host: process.env.DB_HOST || 'localhost',
++    port: parseInt(process.env.DB_PORT || '3306'),
++    user: process.env.DB_USER || 'root',
++    password: process.env.DB_PASSWORD || 'root',
++    database: 'saga_notification_service'
++  });

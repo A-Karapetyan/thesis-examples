@@ -1,0 +1,15 @@
+diff --git a/two-phase-commit/db.js b/two-phase-commit/db.js
+--- a/two-phase-commit/db.js
++++ b/two-phase-commit/db.js
+@@ -11,6 +11,5 @@
+-  _ensureDir() {
+-    const dir = path.dirname(this.dbPath);
+-    if (!fs.existsSync(dir)) {
+-      fs.mkdirSync(dir, { recursive: true });
+-    }
+-  }
++  // Create separate databases for each service (database-per-service pattern)
++  await conn.query('CREATE DATABASE IF NOT EXISTS tpc_account_service');
++  await conn.query('CREATE DATABASE IF NOT EXISTS tpc_payment_service');
++  await conn.query('CREATE DATABASE IF NOT EXISTS tpc_coordinator');
++  await conn.end();

@@ -1,0 +1,19 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -28,12 +28,3 @@
+-      if (amount > 50000) {
+-        resolve({ success: false, error: 'Payment amount exceeds maximum limit of 50,000' });
+-        return;
+-      }
+-      if (amount <= 0) {
+-        resolve({ success: false, error: 'Payment amount must be positive' });
+-        return;
+-      }
+-      if (fromAccount === toAccount) {
+-        resolve({ success: false, error: 'Cannot transfer to the same account' });
+-        return;
+-      }
++      if (amount > 50000) { resolve({ success: false, error: 'Payment amount exceeds maximum limit of 50,000' }); return; }
++      if (amount <= 0) { resolve({ success: false, error: 'Payment amount must be positive' }); return; }
++      if (fromAccount === toAccount) { resolve({ success: false, error: 'Cannot transfer to the same account' }); return; }

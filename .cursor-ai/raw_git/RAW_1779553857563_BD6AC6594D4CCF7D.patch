@@ -1,0 +1,6 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -301,1 +301,1 @@
+-  res.json(paymentDB.payments);
++  res.json(paymentDB.findAll('payments'));

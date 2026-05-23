@@ -1,0 +1,19 @@
+diff --git a/saga-pattern/orchestrator/package.json b/saga-pattern/orchestrator/package.json
+--- a/saga-pattern/orchestrator/package.json
++++ b/saga-pattern/orchestrator/package.json
+@@ -1,0 +1,15 @@
++{
++  "name": "saga-orchestrator",
++  "version": "1.0.0",
++  "description": "Saga Orchestrator - coordinates distributed transactions using Saga pattern",
++  "main": "index.js",
++  "scripts": {
++    "start": "node index.js"
++  },
++  "dependencies": {
++    "express": "^4.18.2",
++    "amqplib": "^0.10.3",
++    "uuid": "^9.0.0"
++  }
++}
++

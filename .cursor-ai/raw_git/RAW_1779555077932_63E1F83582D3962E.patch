@@ -1,0 +1,43 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -278,18 +278,21 @@
+-app.listen(PORT, () => {
+-  console.log(`\n[Saga Pattern Service] Running on http://localhost:${PORT}`);
+-  console.log(`  POST /transfer          - Initiate a bank transfer`);
+-  console.log(`  GET  /transfer/:sagaId  - Check transfer status`);
+-  console.log(`  GET  /transfers         - List all transfers`);
+-  console.log(`  GET  /accounts          - View account balances`);
+-  console.log(`  GET  /notifications     - View sent notifications`);
+-  console.log(`  GET  /events            - View event log`);
+-  console.log(`  POST /reset             - Reset all databases\n`);
+-  console.log(`  Databases (database-per-service pattern):`);
+-  console.log(`    - data/account_service.json   (Account Service DB)`);
+-  console.log(`    - data/payment_service.json   (Payment Service DB)`);
+-  console.log(`    - data/notification_service.json (Notification Service DB)`);
+-  console.log(`    - data/saga_orchestrator.json (Orchestrator State DB)\n`);
+-  console.log(`  Accounts:`);
+-  accountDB.findAll('accounts').forEach(a => console.log(`    ${a.account_number} (${a.owner_name}): $${a.balance.toFixed(2)}`));
+-  console.log('');
+-});
++(async () => {
++  try {
++    db = await initDatabase();
++    const [countResult] = await db.orchPool.query('SELECT COUNT(*) as cnt FROM sagas');
++    transferAttemptCount = countResult[0].cnt;
++
++    app.listen(PORT, () => {
++      console.log(`\n[Saga Pattern Service] Running on http://localhost:${PORT}`);
++      console.log(`  Database: MySQL (database-per-service pattern)`);
++      console.log(`    - saga_account_service      (Account Service)`);
++      console.log(`    - saga_payment_service      (Payment Service)`);
++      console.log(`    - saga_notification_service  (Notification Service)`);
++      console.log(`    - saga_orchestrator          (Orchestrator State)\n`);
++    });
++  } catch (err) {
++    console.error('[ERROR] Failed to connect to MySQL:', err.message);
++    console.error('Make sure MySQL is running and accessible.');
++    console.error('Set env vars: DB_HOST, DB_PORT, DB_USER, DB_PASSWORD');
++    process.exit(1);
++  }
++})();

@@ -1,0 +1,6 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -211,0 +211,2 @@
++  sagaDB.insert('events', { saga_id: sagaId, step: 'CREDIT', status: creditResult.success ? 'SUCCESS' : 'FAILED', duration: step3Duration, error: creditResult.error || null });
++

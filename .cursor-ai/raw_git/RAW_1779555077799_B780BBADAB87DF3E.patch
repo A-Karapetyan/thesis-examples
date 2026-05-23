@@ -1,0 +1,12 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -210,7 +210,1 @@
+-  res.status(202).json({
+-    sagaId,
+-    status: 'STARTED',
+-    attemptNumber: transferAttemptCount,
+-    willFail: transferAttemptCount % 3 === 0,
+-    message: 'Transfer saga initiated. Track status via GET /transfer/:sagaId'
+-  });
++  res.status(202).json({ sagaId, status: 'STARTED', attemptNumber: transferAttemptCount, willFail, message: 'Transfer saga initiated. Track status via GET /transfer/:sagaId' });

@@ -1,0 +1,17 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -23,3 +23,10 @@
+-const paymentDB = {
+-  payments: []
+-};
++// Seed accounts if empty
++function seedAccounts() {
++  const accounts = accountDB.findAll('accounts');
++  if (accounts.length === 0) {
++    accountDB.insert('accounts', { account_number: 'ACC-001', owner_name: 'Alice Johnson', balance: 10000.00, currency: 'USD' });
++    accountDB.insert('accounts', { account_number: 'ACC-002', owner_name: 'Bob Smith', balance: 5000.00, currency: 'USD' });
++    accountDB.insert('accounts', { account_number: 'ACC-003', owner_name: 'Charlie Brown', balance: 7500.00, currency: 'USD' });
++    console.log('[DB] Seeded initial accounts');
++  }
++}

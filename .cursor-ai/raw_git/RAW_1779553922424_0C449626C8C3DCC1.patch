@@ -1,0 +1,9 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -89,4 +89,1 @@
+-      // UNLOCK resource
+-      account.locked = false;
+-      account.lock_transaction_id = null;
+-
++      accountDB.insert('transaction_log', { transaction_id: transactionId, account_number: accountNumber, operation, amount, phase: 'COMMIT', status: 'COMMITTED' });

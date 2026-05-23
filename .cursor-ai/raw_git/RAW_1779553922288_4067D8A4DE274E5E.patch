@@ -1,0 +1,6 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -42,1 +42,1 @@
+-      const account = accountDB.accounts.find(a => a.account_number === accountNumber);
++      const account = accountDB.findOne('accounts', a => a.account_number === accountNumber);

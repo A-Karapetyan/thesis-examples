@@ -1,0 +1,13 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -309,6 +309,3 @@
+-  res.json(accountDB.accounts.map(a => ({
+-    account_number: a.account_number,
+-    owner_name: a.owner_name,
+-    balance: a.balance,
+-    currency: a.currency,
+-    locked: a.locked
++  res.json(accountDB.findAll('accounts').map(a => ({
++    account_number: a.account_number, owner_name: a.owner_name,
++    balance: a.balance, currency: a.currency, locked: a.locked

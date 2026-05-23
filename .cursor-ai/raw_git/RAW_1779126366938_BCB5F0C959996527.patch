@@ -1,0 +1,11 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -47,0 +47,7 @@
++      // Simulate failure on every 3rd transfer attempt (CREDIT side)
++      if (operation === 'CREDIT' && transferAttemptCount % 3 === 0) {
++        console.log(`    [Account] PREPARE ${operation} ${accountNumber}: !! SIMULATED FAILURE - service unavailable`);
++        resolve({ vote: 'NO', participant: `account-${operation.toLowerCase()}`, reason: 'Credit service temporarily unavailable (simulated failure every 3rd attempt)' });
++        return;
++      }
++

@@ -1,0 +1,18 @@
+diff --git a/two-phase-commit/package.json b/two-phase-commit/package.json
+--- a/two-phase-commit/package.json
++++ b/two-phase-commit/package.json
+@@ -1,0 +1,14 @@
++{
++  "name": "two-phase-commit-example",
++  "version": "1.0.0",
++  "description": "Two-Phase Commit Bank Transfer - All services in one process for easy demo",
++  "main": "server.js",
++  "scripts": {
++    "start": "node server.js"
++  },
++  "dependencies": {
++    "express": "^4.18.2",
++    "uuid": "^9.0.0"
++  }
++}
++

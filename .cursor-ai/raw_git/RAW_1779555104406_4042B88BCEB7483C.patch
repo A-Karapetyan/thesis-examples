@@ -1,0 +1,34 @@
+diff --git a/two-phase-commit/db.js b/two-phase-commit/db.js
+--- a/two-phase-commit/db.js
++++ b/two-phase-commit/db.js
+@@ -106,12 +106,18 @@
+-  updateAll(tableName, predicate, updates) {
+-    const table = this.getTable(tableName);
+-    let count = 0;
+-    table.forEach(item => {
+-      if (predicate(item)) {
+-        Object.assign(item, updates);
+-        count++;
+-      }
+-    });
+-    if (count > 0) this._save();
+-    return count;
+-  }
++  await coordinatorPool.query(`
++    CREATE TABLE IF NOT EXISTS transactions (
++      id INT AUTO_INCREMENT PRIMARY KEY,
++      transaction_id VARCHAR(50) UNIQUE NOT NULL,
++      from_account VARCHAR(20) NOT NULL,
++      to_account VARCHAR(20) NOT NULL,
++      amount DECIMAL(15,2) NOT NULL,
++      status VARCHAR(20) DEFAULT 'INITIATED',
++      attempt_number INT,
++      will_fail BOOLEAN DEFAULT FALSE,
++      decision VARCHAR(10),
++      phase1_duration INT,
++      phase2_duration INT,
++      total_duration INT,
++      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
++      completed_at TIMESTAMP NULL
++    )
++  `);

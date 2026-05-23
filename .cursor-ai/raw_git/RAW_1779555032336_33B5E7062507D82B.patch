@@ -1,0 +1,18 @@
+diff --git a/saga-pattern/db.js b/saga-pattern/db.js
+--- a/saga-pattern/db.js
++++ b/saga-pattern/db.js
+@@ -36,6 +36,8 @@
+-  getTable(tableName) {
+-    if (!this.data[tableName]) {
+-      this.data[tableName] = [];
+-    }
+-    return this.data[tableName];
+-  }
++  // Initialize tables for Account Service
++  const accountPool = mysql.createPool({
++    host: process.env.DB_HOST || 'localhost',
++    port: parseInt(process.env.DB_PORT || '3306'),
++    user: process.env.DB_USER || 'root',
++    password: process.env.DB_PASSWORD || 'root',
++    database: 'saga_account_service'
++  });

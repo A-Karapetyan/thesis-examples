@@ -1,0 +1,15 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -230,9 +230,2 @@
+-  const phase2Duration = Date.now() - phase2Start;
+-  txn.timing = {
+-    phase1: phase1Duration,
+-    phase2: phase2Duration,
+-    total: Date.now() - startTime
+-  };
+-  txn.completedAt = new Date().toISOString();
+-
+-  console.log(`\n[2PC Coordinator] ===== TRANSACTION ${txn.status} =====`);
++  const totalDuration = Date.now() - startTime;
++  console.log(`\n[2PC Coordinator] ===== TRANSACTION ${decision === 'COMMIT' ? 'COMMITTED' : 'ABORTED'} =====`);

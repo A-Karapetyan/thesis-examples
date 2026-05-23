@@ -1,0 +1,6 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -86,1 +86,1 @@
+-        account.balance += amount;
++        accountDB.update('accounts', a => a.account_number === accountNumber, { balance: account.balance + amount, locked: false, lock_transaction_id: null });

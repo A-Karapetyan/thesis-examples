@@ -1,0 +1,6 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -175,1 +175,1 @@
+-  saga.steps[0].duration = Date.now() - step1Start;
++  const step1Duration = Date.now() - step1Start;

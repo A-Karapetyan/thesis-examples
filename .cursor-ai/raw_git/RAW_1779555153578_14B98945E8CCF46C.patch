@@ -1,0 +1,8 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -111,1 +111,3 @@
+-      paymentDB.insert('transaction_log', { transaction_id: transactionId, phase: 'PREPARE', status: 'VOTED_YES', details: JSON.stringify({ fromAccount, toAccount, amount }) });
++      await db.paymentPool.query('INSERT INTO transaction_log (transaction_id, phase, status, details) VALUES (?,?,?,?)',
++        [transactionId, 'PREPARE', 'VOTED_YES', JSON.stringify({ fromAccount, toAccount, amount })]);
++

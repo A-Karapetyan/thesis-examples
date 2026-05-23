@@ -1,0 +1,11 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -48,3 +48,4 @@
+-      if (operation === 'DEBIT' && account.balance < amount) {
+-        accountDB.insert('transaction_log', { transaction_id: transactionId, account_number: accountNumber, operation, amount, phase: 'PREPARE', status: 'VOTED_NO', reason: 'insufficient balance' });
+-        resolve({ vote: 'NO', participant: `account-${operation.toLowerCase()}`, reason: `Insufficient balance: ${account.balance.toFixed(2)} < ${amount}` });
++      if (operation === 'DEBIT' && parseFloat(account.balance) < amount) {
++        await db.accountPool.query('INSERT INTO transaction_log (transaction_id, account_number, operation, amount, phase, status, reason) VALUES (?,?,?,?,?,?,?)',
++          [transactionId, accountNumber, operation, amount, 'PREPARE', 'VOTED_NO', 'insufficient balance']);
++        resolve({ vote: 'NO', participant: `account-${operation.toLowerCase()}`, reason: `Insufficient balance: ${account.balance} < ${amount}` });

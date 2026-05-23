@@ -1,0 +1,17 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -262,6 +262,7 @@
+-// Reset endpoint for testing
+-app.post('/reset', (req, res) => {
+-  accountDB.reset();
+-  paymentDB.reset();
+-  notificationDB.reset();
+-  sagaDB.reset();
++app.post('/reset', async (req, res) => {
++  await db.accountPool.query('DELETE FROM transactions');
++  await db.accountPool.query('UPDATE accounts SET balance = CASE account_number WHEN "ACC-001" THEN 10000 WHEN "ACC-002" THEN 5000 WHEN "ACC-003" THEN 7500 END');
++  await db.paymentPool.query('DELETE FROM payments');
++  await db.notifPool.query('DELETE FROM notifications');
++  await db.orchPool.query('DELETE FROM saga_events');
++  await db.orchPool.query('DELETE FROM sagas');

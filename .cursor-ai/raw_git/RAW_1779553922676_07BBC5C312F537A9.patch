@@ -1,0 +1,6 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -202,1 +202,1 @@
+-    const commitResults = await Promise.all([
++    await Promise.all([

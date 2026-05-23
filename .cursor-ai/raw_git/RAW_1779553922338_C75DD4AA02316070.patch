@@ -1,0 +1,5 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -63,0 +63,1 @@
++        accountDB.insert('transaction_log', { transaction_id: transactionId, account_number: accountNumber, operation, amount, phase: 'PREPARE', status: 'VOTED_NO', reason: 'insufficient balance' });

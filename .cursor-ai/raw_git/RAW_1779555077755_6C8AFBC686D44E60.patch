@@ -1,0 +1,14 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -179,6 +179,4 @@
+-  notificationDB.insert('notifications', {
+-    saga_id: sagaId, type: 'TRANSFER_SUCCESS', recipient: fromAccount,
+-    message: `Transfer of ${amount} USD to ${toAccount} completed successfully`
+-  });
+-  sagaDB.insert('events', { saga_id: sagaId, step: 'NOTIFICATION', status: 'SUCCESS', duration: 5 });
+-  console.log(`  [Notification] Sent success notification to ${fromAccount}`);
++  await db.notifPool.query('INSERT INTO notifications (saga_id, type, recipient, message) VALUES (?, ?, ?, ?)',
++    [sagaId, 'TRANSFER_SUCCESS', fromAccount, `Transfer of ${amount} USD to ${toAccount} completed successfully`]);
++  await db.orchPool.query('INSERT INTO saga_events (saga_id, step, status, duration) VALUES (?, ?, ?, ?)',
++    [sagaId, 'NOTIFICATION', 'SUCCESS', 5]);

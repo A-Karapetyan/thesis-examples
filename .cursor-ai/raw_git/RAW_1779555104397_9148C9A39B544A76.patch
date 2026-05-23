@@ -1,0 +1,21 @@
+diff --git a/two-phase-commit/db.js b/two-phase-commit/db.js
+--- a/two-phase-commit/db.js
++++ b/two-phase-commit/db.js
+@@ -97,9 +97,8 @@
+-  update(tableName, predicate, updates) {
+-    const table = this.getTable(tableName);
+-    const item = table.find(predicate);
+-    if (item) {
+-      Object.assign(item, updates);
+-      this._save();
+-    }
+-    return item;
+-  }
++  // Coordinator DB
++  const coordinatorPool = mysql.createPool({
++    host: process.env.DB_HOST || 'localhost',
++    port: parseInt(process.env.DB_PORT || '3306'),
++    user: process.env.DB_USER || 'root',
++    password: process.env.DB_PASSWORD || 'root',
++    database: 'tpc_coordinator'
++  });

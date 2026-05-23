@@ -1,0 +1,14 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -203,6 +203,4 @@
+-  sagaDB.insert('sagas', {
+-    saga_id: sagaId, from_account: fromAccount, to_account: toAccount,
+-    amount: parseFloat(amount), status: 'STARTED',
+-    attempt_number: transferAttemptCount, will_fail: transferAttemptCount % 3 === 0,
+-    completed_at: null, total_duration: null
+-  });
++  await db.orchPool.query(
++    'INSERT INTO sagas (saga_id, from_account, to_account, amount, status, attempt_number, will_fail) VALUES (?, ?, ?, ?, ?, ?, ?)',
++    [sagaId, fromAccount, toAccount, parseFloat(amount), 'STARTED', transferAttemptCount, willFail]
++  );

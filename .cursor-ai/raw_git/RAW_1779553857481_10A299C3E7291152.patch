@@ -1,0 +1,11 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -279,1 +279,6 @@
+-  res.json(saga);
++
++  const events = sagaDB.findMany('events', e => e.saga_id === req.params.sagaId);
++  res.json({ ...saga, steps: SAGA_STEPS.map(name => {
++    const event = events.find(e => e.step === name);
++    return { name, status: event ? (event.status === 'SUCCESS' ? 'completed' : 'failed') : 'pending', duration: event?.duration, error: event?.error };
++  }), events });

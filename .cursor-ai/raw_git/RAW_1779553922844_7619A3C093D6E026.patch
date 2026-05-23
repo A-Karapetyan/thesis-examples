@@ -1,0 +1,5 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -327,0 +327,1 @@
++  const txns = coordinatorDB.findAll('transactions');

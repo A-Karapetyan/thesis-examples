@@ -1,0 +1,21 @@
+diff --git a/two-phase-commit/db.js b/two-phase-commit/db.js
+--- a/two-phase-commit/db.js
++++ b/two-phase-commit/db.js
+@@ -54,9 +54,8 @@
+-  insert(tableName, record) {
+-    if (!this.data[tableName]) {
+-      this.data[tableName] = [];
+-    }
+-    record.id = this.data[tableName].length + 1;
+-    record.created_at = record.created_at || new Date().toISOString();
+-    this.data[tableName].push(record);
+-    this._save();
+-    return record;
++  const [existing] = await accountPool.query('SELECT COUNT(*) as cnt FROM accounts');
++  if (existing[0].cnt === 0) {
++    await accountPool.query(`
++      INSERT INTO accounts (account_number, owner_name, balance) VALUES
++        ('ACC-001', 'Alice Johnson', 10000.00),
++        ('ACC-002', 'Bob Smith', 5000.00),
++        ('ACC-003', 'Charlie Brown', 7500.00)
++    `);

@@ -1,0 +1,21 @@
+diff --git a/docker-compose.yml b/docker-compose.yml
+--- a/docker-compose.yml
++++ b/docker-compose.yml
+@@ -1,0 +1,17 @@
++version: '3.8'
++
++# This runs the UI dashboard only.
++# You need to run both saga-pattern and two-phase-commit services separately:
++#   cd saga-pattern && docker compose up --build
++#   cd two-phase-commit && docker compose up --build
++# Then run this UI:
++#   docker compose up --build
++
++services:
++  ui:
++    build: ./ui
++    ports:
++      - "8080:8080"
++    environment:
++      PORT: 8080
++

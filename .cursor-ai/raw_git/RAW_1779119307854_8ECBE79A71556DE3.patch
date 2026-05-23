@@ -1,0 +1,358 @@
+diff --git a/README.md b/README.md
+--- a/README.md
++++ b/README.md
+@@ -1,0 +1,354 @@
++# Microservice Data Management Strategies - Practical Examples
++
++## Bank Transaction System: Saga Pattern vs Two-Phase Commit (2PC)
++
++This repository contains two practical implementations of distributed transaction management patterns for a bank transfer system, demonstrating the key concepts from the thesis **"Development of Data Management Strategies in Microservice Systems"**.
++
++---
++
++## Architecture Overview
++
++Both examples implement the same business logic +ÛGÈºG«• **transferring money between bank accounts** +ÛGÈºG«• but use fundamentally different approaches to maintain data consistency across microservices.
++
++### Example 1: Saga Pattern (Orchestration)
++
++```
+++ÛG«•+∆+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-…
+++ÛG«•G«‹                    SAGA ORCHESTRATOR                          +ÛG«•G«‹
+++ÛG«•G«‹  (Coordinates the distributed transaction step by step)      +ÛG«•G«‹
+++ÛG«•G«•+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-º+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-º+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-º+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-£
++           +ÛG«•G«‹              +ÛG«•G«‹              +ÛG«•G«‹
++     +ÛG«•+∆+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«Ù-++ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-… +ÛG«•+∆+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«Ù-++ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-… +ÛG«•+∆+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«Ù-++ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-…
++     +ÛG«•G«‹  Payment  +ÛG«•G«‹ +ÛG«•G«‹  Account  +ÛG«•G«‹ +ÛG«•G«‹  Notification  +ÛG«•G«‹
++     +ÛG«•G«‹  Service  +ÛG«•G«‹ +ÛG«•G«‹  Service  +ÛG«•G«‹ +ÛG«•G«‹    Service     +ÛG«•G«‹
++     +ÛG«•G«•+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-º+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-£ +ÛG«•G«•+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-º+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-£ +ÛG«•G«•+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-£
++           +ÛG«•G«‹              +ÛG«•G«‹
++     +ÛG«•+∆+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«Ù-++ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-… +ÛG«•+∆+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«Ù-++ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-…
++     +ÛG«•G«‹ Payment   +ÛG«•G«‹ +ÛG«•G«‹ Account   +ÛG«•G«‹
++     +ÛG«•G«‹    DB     +ÛG«•G«‹ +ÛG«•G«‹    DB     +ÛG«•G«‹
++     +ÛG«•G«•+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-£ +ÛG«•G«•+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-£
++     
++Communication: Asynchronous (RabbitMQ message queues)
++Consistency: Eventual Consistency
++Failure handling: Compensating Transactions
++```
++
++### Example 2: Two-Phase Commit (2PC)
++
++```
+++ÛG«•+∆+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-…
+++ÛG«•G«‹                   2PC COORDINATOR                             +ÛG«•G«‹
+++ÛG«•G«‹  (Manages global transaction with prepare/commit phases)     +ÛG«•G«‹
+++ÛG«•G«•+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-º+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-º+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-£
++           +ÛG«•G«‹                              +ÛG«•G«‹
++     +ÛG«•+∆+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«Ù-++ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-…                 +ÛG«•+∆+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«Ù-++ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-…
++     +ÛG«•G«‹  Account  +ÛG«•G«‹                 +ÛG«•G«‹  Payment  +ÛG«•G«‹
++     +ÛG«•G«‹  Service  +ÛG«•G«‹                 +ÛG«•G«‹  Service  +ÛG«•G«‹
++     +ÛG«•G«‹(Participant)                +ÛG«•G«‹(Participant)
++     +ÛG«•G«•+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-º+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-£                 +ÛG«•G«•+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-º+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-£
++           +ÛG«•G«‹                              +ÛG«•G«‹
++     +ÛG«•+∆+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«Ù-++ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-…                 +ÛG«•+∆+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«Ù-++ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-…
++     +ÛG«•G«‹ Account   +ÛG«•G«‹                 +ÛG«•G«‹ Payment   +ÛG«•G«‹
++     +ÛG«•G«‹    DB     +ÛG«•G«‹                 +ÛG«•G«‹    DB     +ÛG«•G«‹
++     +ÛG«•G«•+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-£                 +ÛG«•G«•+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•GÈº+ÛG«•-£
++
++Communication: Synchronous (HTTP REST calls)
++Consistency: Strong Consistency (ACID)
++Failure handling: Global Abort (all-or-nothing)
++```
++
++---
++
++## Quick Start
++
++### Prerequisites
++- Docker & Docker Compose installed
++- Ports 3000-3003, 4000-4002, 5433-5436, 5672, 15672 available
++
++### Run Saga Pattern Example
++
++```bash
++cd saga-pattern
++docker compose up --build
++```
++
++### Run Two-Phase Commit Example
++
++```bash
++cd two-phase-commit
++docker compose up --build
++```
++
++---
++
++## Testing the Examples
++
++### Saga Pattern (Port 3000)
++
++**Successful Transfer:**
++```bash
++curl -X POST http://localhost:3000/transfer \
++  -H "Content-Type: application/json" \
++  -d '{"fromAccount": "ACC-001", "toAccount": "ACC-002", "amount": 500}'
++```
++
++**Failed Transfer (insufficient funds - triggers compensation):**
++```bash
++curl -X POST http://localhost:3000/transfer \
++  -H "Content-Type: application/json" \
++  -d '{"fromAccount": "ACC-002", "toAccount": "ACC-001", "amount": 99999}'
++```
++
++**Failed Transfer (exceeds limit - payment validation fails):**
++```bash
++curl -X POST http://localhost:3000/transfer \
++  -H "Content-Type: application/json" \
++  -d '{"fromAccount": "ACC-001", "toAccount": "ACC-002", "amount": 60000}'
++```
++
++**Check saga status:**
++```bash
++curl http://localhost:3000/transfers
++curl http://localhost:3000/transfer/{sagaId}
++```
++
++**Check account balances:**
++```bash
++curl http://localhost:3001/accounts
++```
++
++**Check notifications:**
++```bash
++curl http://localhost:3003/notifications
++```
++
++---
++
++### Two-Phase Commit (Port 4000)
++
++**Successful Transfer:**
++```bash
++curl -X POST http://localhost:4000/transfer \
++  -H "Content-Type: application/json" \
++  -d '{"fromAccount": "ACC-001", "toAccount": "ACC-002", "amount": 500}'
++```
++
++**Failed Transfer (insufficient funds - Phase 1 vote NO, global ABORT):**
++```bash
++curl -X POST http://localhost:4000/transfer \
++  -H "Content-Type: application/json" \
++  -d '{"fromAccount": "ACC-002", "toAccount": "ACC-001", "amount": 99999}'
++```
++
++**Failed Transfer (exceeds limit):**
++```bash
++curl -X POST http://localhost:4000/transfer \
++  -H "Content-Type: application/json" \
++  -d '{"fromAccount": "ACC-001", "toAccount": "ACC-002", "amount": 60000}'
++```
++
++**Check transaction details:**
++```bash
++curl http://localhost:4000/transfers
++curl http://localhost:4000/transfer/{transactionId}
++```
++
++**Check account balances:**
++```bash
++curl http://localhost:4001/accounts
++```
++
++**Check 2PC transaction logs:**
++```bash
++curl http://localhost:4001/transaction-log
++curl http://localhost:4002/transaction-log
++```
++
++---
++
++## Comparative Analysis
++
++| Characteristic | Saga Pattern | Two-Phase Commit (2PC) |
++|---|---|---|
++| **Communication** | Asynchronous (Message Queues) | Synchronous (HTTP/RPC) |
++| **Consistency Model** | Eventual Consistency | Strong Consistency (ACID) |
++| **Latency** | Lower (no global locks) | Higher (blocking locks) |
++| **Throughput** | ~60-70% higher than 2PC | Lower (resource blocking) |
++| **Resource Locking** | No global locks | Resources locked between phases |
++| **Failure Recovery** | Compensating transactions | Global abort |
++| **Scalability** | High (services independent) | Limited (coordinator bottleneck) |
++| **Complexity** | Higher (compensation logic) | Lower (simpler protocol) |
++| **Data Isolation** | Relaxed (intermediate states visible) | Strict (all-or-nothing) |
++| **Single Point of Failure** | No (if using choreography) | Yes (coordinator) |
++
++### When to Use Which?
++
++**Use Saga when:**
++- High throughput is required
++- Long-running transactions (seconds/minutes)
++- Services are geographically distributed
++- Eventual consistency is acceptable
++- High availability is critical
++
++**Use 2PC when:**
++- Strong ACID guarantees are mandatory
++- Transactions are short-lived (milliseconds)
++- Network is reliable and low-latency
++- Financial regulations require strict consistency
++- System scale is limited
++
++---
++
++## How Saga Compensation Works (Example Flow)
++
++### Successful Transfer: ACC-001 +ÛG«·G«÷ ACC-002 ($500)
++
++```
++Step 1: Payment Validation +ÛG«·G«÷ SUCCESS +Û+ÙG«£
++Step 2: Debit ACC-001 ($500) +ÛG«·G«÷ SUCCESS +Û+ÙG«£
++Step 3: Credit ACC-002 ($500) +ÛG«·G«÷ SUCCESS +Û+ÙG«£
++Step 4: Send Notification +ÛG«·G«÷ SUCCESS +Û+ÙG«£
++Result: SAGA COMPLETED
++```
++
++### Failed Transfer (Credit fails): ACC-001 +ÛG«·G«÷ INVALID ($500)
++
++```
++Step 1: Payment Validation +ÛG«·G«÷ SUCCESS +Û+ÙG«£
++Step 2: Debit ACC-001 ($500) +ÛG«·G«÷ SUCCESS +Û+ÙG«£
++Step 3: Credit INVALID ($500) +ÛG«·G«÷ FAILED +Û+ÙG«ˆ
++  +ÛG«·G«£ COMPENSATION TRIGGERED (reverse order)
++Compensate Step 2: Refund $500 to ACC-001 +ÛG«·G«÷ SUCCESS +Û+ÙG«£
++Compensate Step 1: Cancel payment record +ÛG«·G«÷ SUCCESS +Û+ÙG«£
++Result: SAGA COMPENSATED (all changes rolled back)
++```
++
++---
++
++## How 2PC Works (Example Flow)
++
++### Successful Transfer: ACC-001 +ÛG«·G«÷ ACC-002 ($500)
++
++```
++PHASE 1 (Prepare):
++  Coordinator +ÛG«·G«÷ Account Service (DEBIT):  "Can you debit $500 from ACC-001?"  +ÛG«·G«÷ VOTE: YES
++  Coordinator +ÛG«·G«÷ Account Service (CREDIT): "Can you credit $500 to ACC-002?"   +ÛG«·G«÷ VOTE: YES
++  Coordinator +ÛG«·G«÷ Payment Service:          "Can you record this payment?"       +ÛG«·G«÷ VOTE: YES
++
++DECISION: All voted YES +ÛG«·G«÷ COMMIT
++
++PHASE 2 (Commit):
++  Coordinator +ÛG«·G«÷ Account Service (DEBIT):  "COMMIT"  +ÛG«·G«÷ COMMITTED +Û+ÙG«£
++  Coordinator +ÛG«·G«÷ Account Service (CREDIT): "COMMIT"  +ÛG«·G«÷ COMMITTED +Û+ÙG«£
++  Coordinator +ÛG«·G«÷ Payment Service:          "COMMIT"  +ÛG«·G«÷ COMMITTED +Û+ÙG«£
++
++Result: TRANSACTION COMMITTED
++```
++
++### Failed Transfer (Insufficient funds)
++
++```
++PHASE 1 (Prepare):
++  Coordinator +ÛG«·G«÷ Account Service (DEBIT):  "Can you debit $99999?"  +ÛG«·G«÷ VOTE: NO (insufficient funds)
++  Coordinator +ÛG«·G«÷ Account Service (CREDIT): +ÛG«·G«÷ VOTE: YES
++  Coordinator +ÛG«·G«÷ Payment Service:          +ÛG«·G«÷ VOTE: YES
++
++DECISION: NOT all voted YES +ÛG«·G«÷ ABORT
++
++PHASE 2 (Abort):
++  Coordinator +ÛG«·G«÷ Account Service (DEBIT):  "ABORT"  +ÛG«·G«÷ ABORTED (lock released)
++  Coordinator +ÛG«·G«÷ Account Service (CREDIT): "ABORT"  +ÛG«·G«÷ ABORTED (lock released)
++  Coordinator +ÛG«·G«÷ Payment Service:          "ABORT"  +ÛG«·G«÷ ABORTED
++
++Result: TRANSACTION ABORTED (nothing changed)
++```
++
++---
++
++## Project Structure
++
++```
++thesis-examples/
+++ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº README.md
+++ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº saga-pattern/                    # Example 1: Saga Pattern
+++ÛG«•G«‹   +ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº docker-compose.yml
+++ÛG«•G«‹   +ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº orchestrator/                # Saga Orchestrator (coordinates steps)
+++ÛG«•G«‹   +ÛG«•G«‹   +ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº Dockerfile
+++ÛG«•G«‹   +ÛG«•G«‹   +ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº package.json
+++ÛG«•G«‹   +ÛG«•G«‹   +ÛG«•G«•+ÛG«•GÈº+ÛG«•GÈº index.js
+++ÛG«•G«‹   +ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº account-service/             # Manages bank accounts
+++ÛG«•G«‹   +ÛG«•G«‹   +ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº Dockerfile
+++ÛG«•G«‹   +ÛG«•G«‹   +ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº package.json
+++ÛG«•G«‹   +ÛG«•G«‹   +ÛG«•G«•+ÛG«•GÈº+ÛG«•GÈº index.js
+++ÛG«•G«‹   +ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº payment-service/             # Validates payments
+++ÛG«•G«‹   +ÛG«•G«‹   +ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº Dockerfile
+++ÛG«•G«‹   +ÛG«•G«‹   +ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº package.json
+++ÛG«•G«‹   +ÛG«•G«‹   +ÛG«•G«•+ÛG«•GÈº+ÛG«•GÈº index.js
+++ÛG«•G«‹   +ÛG«•G«•+ÛG«•GÈº+ÛG«•GÈº notification-service/        # Sends notifications
+++ÛG«•G«‹       +ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº Dockerfile
+++ÛG«•G«‹       +ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº package.json
+++ÛG«•G«‹       +ÛG«•G«•+ÛG«•GÈº+ÛG«•GÈº index.js
+++ÛG«•G«‹
+++ÛG«•G«•+ÛG«•GÈº+ÛG«•GÈº two-phase-commit/                # Example 2: Two-Phase Commit
++    +ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº docker-compose.yml
++    +ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº coordinator/                 # 2PC Coordinator (manages global txn)
++    +ÛG«•G«‹   +ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº Dockerfile
++    +ÛG«•G«‹   +ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº package.json
++    +ÛG«•G«‹   +ÛG«•G«•+ÛG«•GÈº+ÛG«•GÈº index.js
++    +ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº account-service/             # Participant (account operations)
++    +ÛG«•G«‹   +ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº Dockerfile
++    +ÛG«•G«‹   +ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº package.json
++    +ÛG«•G«‹   +ÛG«•G«•+ÛG«•GÈº+ÛG«•GÈº index.js
++    +ÛG«•G«•+ÛG«•GÈº+ÛG«•GÈº payment-service/             # Participant (payment validation)
++        +ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº Dockerfile
++        +ÛG«•+Ù+ÛG«•GÈº+ÛG«•GÈº package.json
++        +ÛG«•G«•+ÛG«•GÈº+ÛG«•GÈº index.js
++```
++
++---
++
++## Technology Stack
++
++- **Runtime:** Node.js 18
++- **Framework:** Express.js
++- **Databases:** PostgreSQL 15 (database-per-service pattern)
++- **Message Broker:** RabbitMQ 3 (for Saga async communication)
++- **Containerization:** Docker & Docker Compose
++- **Communication:** REST API (2PC), AMQP (Saga)
++
++---
++
++## Key Thesis Findings Demonstrated
++
++1. **Saga increases throughput by ~60-70% vs 2PC** +ÛGÈºG«• Observable by comparing response times and the absence of blocking locks in the Saga example.
++
++2. **2PC provides strong consistency but blocks resources** +ÛGÈºG«• The account locking mechanism in 2PC holds resources between PREPARE and COMMIT phases.
++
++3. **Compensation vs Abort** +ÛGÈºG«• Saga uses semantic undo (compensating transactions), while 2PC uses atomic abort (nothing is ever partially committed).
++
++4. **Database-per-service** +ÛGÈºG«• Each microservice has its own PostgreSQL database, demonstrating data decentralization.
++
++5. **Eventual consistency window** +ÛGÈºG«• In the Saga example, there's a brief period where the sender's account is debited but the receiver hasn't been credited yet.
++
++---
++
++## Stopping the Services
++
++```bash
++# Saga Pattern
++cd saga-pattern
++docker compose down -v
++
++# Two-Phase Commit
++cd two-phase-commit
++docker compose down -v
++```
++
++---
++
++## References
++
++- Garcia-Molina, H., & Salem, K. (1987). "Sagas" - Princeton University
++- Richardson, C. (2018). "Microservices Patterns" - Manning Publications
++- Kleppmann, M. (2017). "Designing Data-Intensive Applications" - O'Reilly
++

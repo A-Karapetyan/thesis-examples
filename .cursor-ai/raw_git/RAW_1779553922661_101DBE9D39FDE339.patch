@@ -1,0 +1,10 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -195,5 +195,1 @@
+-  console.log(`\n  [DECISION]: ${txn.phases.decision}`);
+-
+-  // ==========================================
+-  // PHASE 2: COMMIT or ABORT
+-  // ==========================================
++  // PHASE 2

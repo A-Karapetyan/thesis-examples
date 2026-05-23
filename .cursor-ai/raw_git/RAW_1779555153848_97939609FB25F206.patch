@@ -1,0 +1,40 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -292,16 +292,20 @@
+-app.listen(PORT, () => {
+-  console.log(`\n[2PC Pattern Service] Running on http://localhost:${PORT}`);
+-  console.log(`  POST /transfer             - Execute a bank transfer (2PC)`);
+-  console.log(`  GET  /transfer/:id         - Check transaction details`);
+-  console.log(`  GET  /transfers            - List all transactions`);
+-  console.log(`  GET  /accounts             - View account balances`);
+-  console.log(`  GET  /transaction-log      - View 2PC phase logs`);
+-  console.log(`  POST /reset                - Reset all databases\n`);
+-  console.log(`  Databases (database-per-service pattern):`);
+-  console.log(`    - data/account_service.json  (Account Service DB)`);
+-  console.log(`    - data/payment_service.json  (Payment Service DB)`);
+-  console.log(`    - data/coordinator.json      (Coordinator State DB)\n`);
+-  console.log(`  Accounts:`);
+-  accountDB.findAll('accounts').forEach(a => console.log(`    ${a.account_number} (${a.owner_name}): $${a.balance.toFixed(2)}`));
+-  console.log('');
+-});
++(async () => {
++  try {
++    db = await initDatabase();
++    const [countResult] = await db.coordinatorPool.query('SELECT COUNT(*) as cnt FROM transactions');
++    transferAttemptCount = countResult[0].cnt;
++
++    app.listen(PORT, () => {
++      console.log(`\n[2PC Pattern Service] Running on http://localhost:${PORT}`);
++      console.log(`  Database: MySQL (database-per-service pattern)`);
++      console.log(`    - tpc_account_service  (Account Service)`);
++      console.log(`    - tpc_payment_service  (Payment Service)`);
++      console.log(`    - tpc_coordinator      (Coordinator State)\n`);
++    });
++  } catch (err) {
++    console.error('[ERROR] Failed to connect to MySQL:', err.message);
++    console.error('Make sure MySQL is running and accessible.');
++    console.error('Set env vars: DB_HOST, DB_PORT, DB_USER, DB_PASSWORD');
++    process.exit(1);
++  }
++})();

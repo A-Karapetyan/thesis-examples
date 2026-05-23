@@ -1,0 +1,5 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -119,0 +119,1 @@
++        paymentDB.insert('transaction_log', { transaction_id: transactionId, phase: 'PREPARE', status: 'VOTED_NO', reason: 'exceeds limit' });

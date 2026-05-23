@@ -1,0 +1,13 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -255,2 +255,7 @@
+-  // 2PC is SYNCHRONOUS - we wait for the result
+-  await executeTransfer(transactionId, fromAccount, toAccount, parseFloat(amount));
++  coordinatorDB.insert('transactions', {
++    transaction_id: transactionId, from_account: fromAccount, to_account: toAccount,
++    amount: parseFloat(amount), status: 'INITIATED',
++    attempt_number: transferAttemptCount, will_fail: transferAttemptCount % 3 === 0,
++    decision: null, phase1_duration: null, phase2_duration: null, total_duration: null,
++    completed_at: null
++  });

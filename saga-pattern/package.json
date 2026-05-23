@@ -1,0 +1,15 @@
+{
+  "name": "saga-pattern-example",
+  "version": "1.0.0",
+  "description": "Saga Pattern Bank Transfer with MySQL storage",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "setup-db": "node setup-db.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "mysql2": "^3.11.0",
+    "uuid": "^9.0.0"
+  }
+}

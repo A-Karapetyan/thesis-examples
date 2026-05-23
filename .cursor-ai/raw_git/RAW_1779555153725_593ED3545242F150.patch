@@ -1,0 +1,15 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -222,7 +222,4 @@
+-  coordinatorDB.insert('transactions', {
+-    transaction_id: transactionId, from_account: fromAccount, to_account: toAccount,
+-    amount: parseFloat(amount), status: 'INITIATED',
+-    attempt_number: transferAttemptCount, will_fail: transferAttemptCount % 3 === 0,
+-    decision: null, phase1_duration: null, phase2_duration: null, total_duration: null,
+-    completed_at: null
+-  });
++  await db.coordinatorPool.query(
++    'INSERT INTO transactions (transaction_id, from_account, to_account, amount, status, attempt_number, will_fail) VALUES (?,?,?,?,?,?,?)',
++    [transactionId, fromAccount, toAccount, parseFloat(amount), 'INITIATED', transferAttemptCount, willFail]
++  );

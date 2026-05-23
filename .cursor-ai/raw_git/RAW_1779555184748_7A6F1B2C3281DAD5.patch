@@ -1,0 +1,6 @@
+diff --git a/docker-compose.yml b/docker-compose.yml
+--- a/docker-compose.yml
++++ b/docker-compose.yml
+@@ -11,1 +11,1 @@
+-      - "8080:8080"
++      - "3306:3306"

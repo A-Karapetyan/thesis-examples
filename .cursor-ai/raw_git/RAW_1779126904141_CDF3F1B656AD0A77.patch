@@ -1,0 +1,6 @@
+diff --git a/generate-presentation.js b/generate-presentation.js
+--- a/generate-presentation.js
++++ b/generate-presentation.js
+@@ -35,1 +35,1 @@
+-slide = pptx.addSlide({ sectionTitle: 'Results' });
++slide = pptx.addSlide({});

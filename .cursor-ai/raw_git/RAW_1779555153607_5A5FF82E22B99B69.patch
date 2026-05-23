@@ -1,0 +1,8 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -167,3 +167,1 @@
+-  console.log(`    Account DEBIT:  ${prepareResults[0].vote}${prepareResults[0].reason ? ' - ' + prepareResults[0].reason : ''}`);
+-  console.log(`    Account CREDIT: ${prepareResults[1].vote}${prepareResults[1].reason ? ' - ' + prepareResults[1].reason : ''}`);
+-  console.log(`    Payment:        ${prepareResults[2].vote}${prepareResults[2].reason ? ' - ' + prepareResults[2].reason : ''}`);
++  prepareResults.forEach(r => console.log(`    ${r.participant}: ${r.vote}${r.reason ? ' - ' + r.reason : ''}`));

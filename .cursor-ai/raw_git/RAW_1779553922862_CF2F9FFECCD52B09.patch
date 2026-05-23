@@ -1,0 +1,14 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -337,0 +337,10 @@
++// Reset endpoint
++app.post('/reset', (req, res) => {
++  accountDB.reset();
++  paymentDB.reset();
++  coordinatorDB.reset();
++  transferAttemptCount = 0;
++  seedAccounts();
++  res.json({ message: 'All databases reset to initial state' });
++});
++

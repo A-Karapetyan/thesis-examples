@@ -1,0 +1,7 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -234,2 +234,1 @@
+-    createdAt: txn.created_at,
+-    completedAt: txn.completed_at
++    createdAt: txn.created_at, completedAt: txn.completed_at

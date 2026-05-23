@@ -1,0 +1,18 @@
+diff --git a/two-phase-commit/db.js b/two-phase-commit/db.js
+--- a/two-phase-commit/db.js
++++ b/two-phase-commit/db.js
+@@ -73,3 +73,11 @@
+-  findOne(tableName, predicate) {
+-    return this.getTable(tableName).find(predicate);
+-  }
++  await paymentPool.query(`
++    CREATE TABLE IF NOT EXISTS payments (
++      id INT AUTO_INCREMENT PRIMARY KEY,
++      transaction_id VARCHAR(50) NOT NULL,
++      from_account VARCHAR(20) NOT NULL,
++      to_account VARCHAR(20) NOT NULL,
++      amount DECIMAL(15,2) NOT NULL,
++      status VARCHAR(20) DEFAULT 'completed',
++      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
++    )
++  `);

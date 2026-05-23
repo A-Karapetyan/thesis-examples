@@ -1,0 +1,103 @@
+diff --git a/saga-pattern/docker-compose.yml b/saga-pattern/docker-compose.yml
+--- a/saga-pattern/docker-compose.yml
++++ b/saga-pattern/docker-compose.yml
+@@ -1,0 +1,99 @@
++version: '3.8'
++
++services:
++  rabbitmq:
++    image: rabbitmq:3-management
++    ports:
++      - "5672:5672"
++      - "15672:15672"
++    environment:
++      RABBITMQ_DEFAULT_USER: guest
++      RABBITMQ_DEFAULT_PASS: guest
++    healthcheck:
++      test: rabbitmq-diagnostics -q ping
++      interval: 10s
++      timeout: 5s
++      retries: 5
++
++  postgres-account:
++    image: postgres:15
++    environment:
++      POSTGRES_DB: account_db
++      POSTGRES_USER: postgres
++      POSTGRES_PASSWORD: postgres
++    ports:
++      - "5433:5432"
++    volumes:
++      - account_data:/var/lib/postgresql/data
++
++  postgres-payment:
++    image: postgres:15
++    environment:
++      POSTGRES_DB: payment_db
++      POSTGRES_USER: postgres
++      POSTGRES_PASSWORD: postgres
++    ports:
++      - "5434:5432"
++    volumes:
++      - payment_data:/var/lib/postgresql/data
++
++  account-service:
++    build: ./account-service
++    ports:
++      - "3001:3001"
++    environment:
++      PORT: 3001
++      DATABASE_URL: postgres://postgres:postgres@postgres-account:5432/account_db
++      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
++    depends_on:
++      rabbitmq:
++        condition: service_healthy
++      postgres-account:
++        condition: service_started
++
++  payment-service:
++    build: ./payment-service
++    ports:
++      - "3002:3002"
++    environment:
++      PORT: 3002
++      DATABASE_URL: postgres://postgres:postgres@postgres-payment:5432/payment_db
++      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
++    depends_on:
++      rabbitmq:
++        condition: service_healthy
++      postgres-payment:
++        condition: service_started
++
++  notification-service:
++    build: ./notification-service
++    ports:
++      - "3003:3003"
++    environment:
++      PORT: 3003
++      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
++    depends_on:
++      rabbitmq:
++        condition: service_healthy
++
++  orchestrator:
++    build: ./orchestrator
++    ports:
++      - "3000:3000"
++    environment:
++      PORT: 3000
++      RABBITMQ_URL: amqp://guest:guest@rabbitmq:5672
++      ACCOUNT_SERVICE_URL: http://account-service:3001
++      PAYMENT_SERVICE_URL: http://payment-service:3002
++    depends_on:
++      rabbitmq:
++        condition: service_healthy
++      account-service:
++        condition: service_started
++      payment-service:
++        condition: service_started
++
++volumes:
++  account_data:
++  payment_data:
++

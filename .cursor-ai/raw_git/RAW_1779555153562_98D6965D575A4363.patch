@@ -1,0 +1,9 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -105,3 +105,2 @@
+-        paymentDB.insert('transaction_log', { transaction_id: transactionId, phase: 'PREPARE', status: 'VOTED_NO', reason: 'exceeds limit' });
+-        resolve({ vote: 'NO', participant: 'payment', reason: 'Payment amount exceeds maximum limit of 50,000' });
+-        return;
++        await db.paymentPool.query('INSERT INTO transaction_log (transaction_id, phase, status, details) VALUES (?,?,?,?)', [transactionId, 'PREPARE', 'VOTED_NO', 'exceeds limit']);
++        resolve({ vote: 'NO', participant: 'payment', reason: 'Payment amount exceeds maximum limit of 50,000' }); return;

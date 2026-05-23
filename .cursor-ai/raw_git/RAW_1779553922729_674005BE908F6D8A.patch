@@ -1,0 +1,6 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -238,1 +238,1 @@
+-  return txn;
++  return coordinatorDB.findOne('transactions', t => t.transaction_id === transactionId);

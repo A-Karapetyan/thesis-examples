@@ -1,0 +1,6 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -68,1 +68,1 @@
+-    }, 50 + Math.random() * 100); // Simulate async processing
++    }, 50 + Math.random() * 100);

@@ -1,0 +1,16 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -272,9 +272,3 @@
+-app.get('/health', (req, res) => {
+-  const txns = coordinatorDB.findAll('transactions');
+-  res.json({
+-    status: 'ok', service: '2pc-pattern',
+-    totalTransactions: txns.length,
+-    committed: txns.filter(t => t.status === 'COMMITTED').length,
+-    aborted: txns.filter(t => t.status === 'ABORTED').length,
+-    databases: ['account_service.json', 'payment_service.json', 'coordinator.json']
+-  });
++app.get('/health', async (req, res) => {
++  const [rows] = await db.coordinatorPool.query('SELECT COUNT(*) as total, SUM(status="COMMITTED") as committed, SUM(status="ABORTED") as aborted FROM transactions');
++  res.json({ status: 'ok', service: '2pc-pattern', database: 'MySQL', ...rows[0], databases: ['tpc_account_service', 'tpc_payment_service', 'tpc_coordinator'] });

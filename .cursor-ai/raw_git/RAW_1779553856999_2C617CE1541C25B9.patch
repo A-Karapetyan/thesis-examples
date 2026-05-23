@@ -1,0 +1,11 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -121,4 +121,3 @@
+-      account.balance += amount;
+-      accountDB.transactions.push({
+-        account_number: toAccount, saga_id: sagaId, type: 'CREDIT',
+-        amount, status: 'completed', created_at: new Date().toISOString()
++      accountDB.update('accounts', a => a.account_number === toAccount, { balance: account.balance + amount });
++      accountDB.insert('transactions', {
++        account_number: toAccount, saga_id: sagaId, type: 'CREDIT', amount, status: 'completed'

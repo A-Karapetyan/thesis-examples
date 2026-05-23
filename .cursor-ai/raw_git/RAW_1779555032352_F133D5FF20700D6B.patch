@@ -1,0 +1,20 @@
+diff --git a/saga-pattern/db.js b/saga-pattern/db.js
+--- a/saga-pattern/db.js
++++ b/saga-pattern/db.js
+@@ -56,3 +56,13 @@
+-  findAll(tableName) {
+-    return this.getTable(tableName);
+-  }
++  await accountPool.query(`
++    CREATE TABLE IF NOT EXISTS transactions (
++      id INT AUTO_INCREMENT PRIMARY KEY,
++      account_number VARCHAR(20) NOT NULL,
++      saga_id VARCHAR(50) NOT NULL,
++      type ENUM('DEBIT', 'CREDIT', 'COMPENSATION') NOT NULL,
++      amount DECIMAL(15,2) NOT NULL,
++      status VARCHAR(20) DEFAULT 'completed',
++      created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
++      INDEX idx_saga (saga_id),
++      INDEX idx_account (account_number)
++    )
++  `);

@@ -1,0 +1,9 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -227,2 +227,3 @@
+-app.get('/transfers', (req, res) => {
+-  res.json(sagaDB.findAll('sagas').reverse());
++app.get('/transfers', async (req, res) => {
++  const [rows] = await db.orchPool.query('SELECT * FROM sagas ORDER BY id DESC LIMIT 50');
++  res.json(rows);

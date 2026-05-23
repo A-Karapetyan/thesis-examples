@@ -1,0 +1,11 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -142,5 +142,2 @@
+-      paymentDB.payments.push({
+-        transaction_id: transactionId, from_account: fromAccount, to_account: toAccount,
+-        amount, status: 'completed', created_at: new Date().toISOString()
+-      });
+-
++      paymentDB.insert('payments', { transaction_id: transactionId, from_account: fromAccount, to_account: toAccount, amount, status: 'completed' });
++      paymentDB.insert('transaction_log', { transaction_id: transactionId, phase: 'COMMIT', status: 'COMMITTED' });

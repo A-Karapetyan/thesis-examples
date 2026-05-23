@@ -1,0 +1,8 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -24,3 +24,1 @@
+-    setTimeout(() => {
+-      const account = accountDB.findOne('accounts', a => a.account_number === accountNumber);
+-
++    setTimeout(async () => {

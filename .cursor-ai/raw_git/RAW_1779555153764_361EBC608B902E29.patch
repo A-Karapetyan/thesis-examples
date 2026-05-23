@@ -1,0 +1,7 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -237,2 +237,1 @@
+-  const statusCode = txn.status === 'COMMITTED' ? 200 : txn.status === 'ABORTED' ? 409 : 500;
+-  res.status(statusCode).json(response);
++  res.status(txn.status === 'COMMITTED' ? 200 : 409).json(response);

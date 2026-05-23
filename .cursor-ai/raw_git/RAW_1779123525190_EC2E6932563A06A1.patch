@@ -1,0 +1,380 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -1,0 +1,376 @@
++const express = require('express');
++const { v4: uuidv4 } = require('uuid');
++
++const app = express();
++app.use(express.json());
++app.use((req, res, next) => {
++  res.header('Access-Control-Allow-Origin', '*');
++  res.header('Access-Control-Allow-Headers', 'Content-Type');
++  res.header('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
++  if (req.method === 'OPTIONS') return res.sendStatus(200);
++  next();
++});
++
++// ============================================================
++// IN-MEMORY DATABASE (simulates separate databases per service)
++// ============================================================
++const accountDB = {
++  accounts: [
++    { account_number: 'ACC-001', owner_name: 'Alice Johnson', balance: 10000.00, currency: 'USD', locked: false, lock_transaction_id: null },
++    { account_number: 'ACC-002', owner_name: 'Bob Smith', balance: 5000.00, currency: 'USD', locked: false, lock_transaction_id: null },
++    { account_number: 'ACC-003', owner_name: 'Charlie Brown', balance: 7500.00, currency: 'USD', locked: false, lock_transaction_id: null }
++  ]
++};
++
++const paymentDB = {
++  payments: []
++};
++
++const transactions = new Map();
++const transactionLog = [];
++
++// ============================================================
++// PARTICIPANT: Account Service
++// ============================================================
++
++function accountPrepare(transactionId, accountNumber, operation, amount) {
++  return new Promise((resolve) => {
++    setTimeout(() => {
++      const account = accountDB.accounts.find(a => a.account_number === accountNumber);
++
++      if (!account) {
++        resolve({ vote: 'NO', participant: `account-${operation.toLowerCase()}`, reason: `Account ${accountNumber} not found` });
++        return;
++      }
++
++      // Check if already locked by another transaction
++      if (account.locked && account.lock_transaction_id !== transactionId) {
++        resolve({ vote: 'NO', participant: `account-${operation.toLowerCase()}`, reason: `Account ${accountNumber} is locked by another transaction` });
++        return;
++      }
++
++      // Validate operation
++      if (operation === 'DEBIT' && account.balance < amount) {
++        resolve({ vote: 'NO', participant: `account-${operation.toLowerCase()}`, reason: `Insufficient balance: ${account.balance.toFixed(2)} < ${amount}` });
++        return;
++      }
++
++      // LOCK the resource (this is the key difference from Saga!)
++      account.locked = true;
++      account.lock_transaction_id = transactionId;
++
++      console.log(`    [Account] PREPARE ${operation} ${accountNumber}: LOCKED resource, VOTE YES`);
++
++      transactionLog.push({
++        transaction_id: transactionId, account_number: accountNumber,
++        operation, amount, phase: 'PREPARE', status: 'VOTED_YES',
++        created_at: new Date().toISOString()
++      });
++
++      resolve({ vote: 'YES', participant: `account-${operation.toLowerCase()}` });
++    }, 50 + Math.random() * 100); // Simulate network + processing latency
++  });
++}
++
++function accountCommit(transactionId, accountNumber, operation, amount) {
++  return new Promise((resolve) => {
++    setTimeout(() => {
++      const account = accountDB.accounts.find(a => a.account_number === accountNumber);
++
++      if (operation === 'DEBIT') {
++        account.balance -= amount;
++      } else if (operation === 'CREDIT') {
++        account.balance += amount;
++      }
++
++      // UNLOCK resource
++      account.locked = false;
++      account.lock_transaction_id = null;
++
++      console.log(`    [Account] COMMIT ${operation} ${accountNumber}: Applied and UNLOCKED`);
++
++      transactionLog.push({
++        transaction_id: transactionId, account_number: accountNumber,
++        operation, amount, phase: 'COMMIT', status: 'COMMITTED',
++        created_at: new Date().toISOString()
++      });
++
++      resolve({ status: 'COMMITTED', participant: `account-${operation.toLowerCase()}` });
++    }, 20 + Math.random() * 50);
++  });
++}
++
++function accountAbort(transactionId, accountNumber, operation, amount) {
++  return new Promise((resolve) => {
++    setTimeout(() => {
++      const account = accountDB.accounts.find(a => a.account_number === accountNumber);
++      if (account && account.lock_transaction_id === transactionId) {
++        account.locked = false;
++        account.lock_transaction_id = null;
++      }
++
++      console.log(`    [Account] ABORT ${operation} ${accountNumber}: UNLOCKED resource`);
++
++      transactionLog.push({
++        transaction_id: transactionId, account_number: accountNumber,
++        operation, amount, phase: 'ABORT', status: 'ABORTED',
++        created_at: new Date().toISOString()
++      });
++
++      resolve({ status: 'ABORTED', participant: `account-${operation.toLowerCase()}` });
++    }, 20);
++  });
++}
++
++// ============================================================
++// PARTICIPANT: Payment Service
++// ============================================================
++
++function paymentPrepare(transactionId, fromAccount, toAccount, amount) {
++  return new Promise((resolve) => {
++    setTimeout(() => {
++      if (amount > 50000) {
++        resolve({ vote: 'NO', participant: 'payment', reason: 'Payment amount exceeds maximum limit of 50,000' });
++        return;
++      }
++      if (amount <= 0) {
++        resolve({ vote: 'NO', participant: 'payment', reason: 'Payment amount must be positive' });
++        return;
++      }
++      if (fromAccount === toAccount) {
++        resolve({ vote: 'NO', participant: 'payment', reason: 'Cannot transfer to the same account' });
++        return;
++      }
++
++      console.log(`    [Payment] PREPARE: Validated payment rules, VOTE YES`);
++
++      transactionLog.push({
++        transaction_id: transactionId, phase: 'PREPARE', status: 'VOTED_YES',
++        details: JSON.stringify({ fromAccount, toAccount, amount }),
++        created_at: new Date().toISOString()
++      });
++
++      resolve({ vote: 'YES', participant: 'payment' });
++    }, 50 + Math.random() * 100);
++  });
++}
++
++function paymentCommit(transactionId, fromAccount, toAccount, amount) {
++  return new Promise((resolve) => {
++    setTimeout(() => {
++      paymentDB.payments.push({
++        transaction_id: transactionId, from_account: fromAccount, to_account: toAccount,
++        amount, status: 'completed', created_at: new Date().toISOString()
++      });
++
++      console.log(`    [Payment] COMMIT: Payment recorded`);
++
++      transactionLog.push({
++        transaction_id: transactionId, phase: 'COMMIT', status: 'COMMITTED',
++        created_at: new Date().toISOString()
++      });
++
++      resolve({ status: 'COMMITTED', participant: 'payment' });
++    }, 20);
++  });
++}
++
++function paymentAbort(transactionId) {
++  return new Promise((resolve) => {
++    setTimeout(() => {
++      console.log(`    [Payment] ABORT: Payment discarded`);
++
++      transactionLog.push({
++        transaction_id: transactionId, phase: 'ABORT', status: 'ABORTED',
++        created_at: new Date().toISOString()
++      });
++
++      resolve({ status: 'ABORTED', participant: 'payment' });
++    }, 20);
++  });
++}
++
++// ============================================================
++// 2PC COORDINATOR
++// ============================================================
++async function executeTransfer(transactionId, fromAccount, toAccount, amount) {
++  const txn = transactions.get(transactionId);
++  const startTime = Date.now();
++
++  console.log(`\n[2PC Coordinator] ===== TRANSACTION STARTED =====`);
++  console.log(`  ID: ${transactionId}`);
++  console.log(`  Transfer: ${amount} USD from ${fromAccount} to ${toAccount}\n`);
++
++  // ==========================================
++  // PHASE 1: PREPARE (Voting Phase)
++  // Resources are LOCKED during this phase!
++  // ==========================================
++  console.log(`  [Phase 1: PREPARE] Asking all participants to vote...`);
++  console.log(`  NOTE: Resources will be LOCKED until Phase 2 completes!\n`);
++
++  txn.status = 'PREPARING';
++  const phase1Start = Date.now();
++
++  const prepareResults = await Promise.all([
++    accountPrepare(transactionId, fromAccount, 'DEBIT', amount),
++    accountPrepare(transactionId + '-credit', toAccount, 'CREDIT', amount),
++    paymentPrepare(transactionId, fromAccount, toAccount, amount)
++  ]);
++
++  const phase1Duration = Date.now() - phase1Start;
++  txn.phases.prepare = {
++    duration: phase1Duration,
++    results: {
++      accountDebit: prepareResults[0],
++      accountCredit: prepareResults[1],
++      payment: prepareResults[2]
++    }
++  };
++
++  console.log(`\n  [Phase 1 Results] (${phase1Duration}ms):`);
++  console.log(`    Account DEBIT:  ${prepareResults[0].vote}${prepareResults[0].reason ? ' - ' + prepareResults[0].reason : ''}`);
++  console.log(`    Account CREDIT: ${prepareResults[1].vote}${prepareResults[1].reason ? ' - ' + prepareResults[1].reason : ''}`);
++  console.log(`    Payment:        ${prepareResults[2].vote}${prepareResults[2].reason ? ' - ' + prepareResults[2].reason : ''}`);
++
++  // ==========================================
++  // DECISION
++  // ==========================================
++  const allVotedYes = prepareResults.every(r => r.vote === 'YES');
++  txn.phases.decision = allVotedYes ? 'COMMIT' : 'ABORT';
++
++  console.log(`\n  [DECISION]: ${txn.phases.decision}`);
++
++  // ==========================================
++  // PHASE 2: COMMIT or ABORT
++  // ==========================================
++  const phase2Start = Date.now();
++
++  if (allVotedYes) {
++    console.log(`\n  [Phase 2: COMMIT] All voted YES. Committing...\n`);
++    txn.status = 'COMMITTING';
++
++    const commitResults = await Promise.all([
++      accountCommit(transactionId, fromAccount, 'DEBIT', amount),
++      accountCommit(transactionId + '-credit', toAccount, 'CREDIT', amount),
++      paymentCommit(transactionId, fromAccount, toAccount, amount)
++    ]);
++
++    txn.phases.commit = { duration: Date.now() - phase2Start, results: commitResults };
++    txn.status = 'COMMITTED';
++  } else {
++    console.log(`\n  [Phase 2: ABORT] Not all voted YES. Aborting...\n`);
++    txn.status = 'ABORTING';
++
++    const abortResults = await Promise.all([
++      accountAbort(transactionId, fromAccount, 'DEBIT', amount),
++      accountAbort(transactionId + '-credit', toAccount, 'CREDIT', amount),
++      paymentAbort(transactionId)
++    ]);
++
++    txn.phases.commit = { duration: Date.now() - phase2Start, results: abortResults };
++    txn.status = 'ABORTED';
++  }
++
++  const phase2Duration = Date.now() - phase2Start;
++  txn.timing = {
++    phase1: phase1Duration,
++    phase2: phase2Duration,
++    total: Date.now() - startTime
++  };
++  txn.completedAt = new Date().toISOString();
++
++  console.log(`\n[2PC Coordinator] ===== TRANSACTION ${txn.status} =====`);
++  console.log(`  Phase 1 (Prepare + Lock): ${phase1Duration}ms`);
++  console.log(`  Phase 2 (${txn.phases.decision}):    ${phase2Duration}ms`);
++  console.log(`  Total:                    ${txn.timing.total}ms`);
++  console.log(`  Resources were locked for: ${txn.timing.total}ms`);
++  console.log(`  ===============================================\n`);
++
++  return txn;
++}
++
++// ============================================================
++// API ROUTES
++// ============================================================
++
++app.post('/transfer', async (req, res) => {
++  const { fromAccount, toAccount, amount } = req.body;
++
++  if (!fromAccount || !toAccount || !amount) {
++    return res.status(400).json({ error: 'Missing required fields: fromAccount, toAccount, amount' });
++  }
++
++  const transactionId = uuidv4();
++  const txn = {
++    id: transactionId,
++    fromAccount,
++    toAccount,
++    amount: parseFloat(amount),
++    status: 'INITIATED',
++    phases: { prepare: null, decision: null, commit: null },
++    timing: null,
++    createdAt: new Date().toISOString(),
++    completedAt: null
++  };
++  transactions.set(transactionId, txn);
++
++  // 2PC is SYNCHRONOUS - we wait for the result
++  await executeTransfer(transactionId, fromAccount, toAccount, parseFloat(amount));
++
++  const statusCode = txn.status === 'COMMITTED' ? 200 : txn.status === 'ABORTED' ? 409 : 500;
++  res.status(statusCode).json(txn);
++});
++
++app.get('/transfer/:transactionId', (req, res) => {
++  const txn = transactions.get(req.params.transactionId);
++  if (!txn) return res.status(404).json({ error: 'Transaction not found' });
++  res.json(txn);
++});
++
++app.get('/transfers', (req, res) => {
++  res.json(Array.from(transactions.values()).reverse());
++});
++
++app.get('/accounts', (req, res) => {
++  res.json(accountDB.accounts.map(a => ({
++    account_number: a.account_number,
++    owner_name: a.owner_name,
++    balance: a.balance,
++    currency: a.currency,
++    locked: a.locked
++  })));
++});
++
++app.get('/payments', (req, res) => {
++  res.json(paymentDB.payments);
++});
++
++app.get('/transaction-log', (req, res) => {
++  res.json(transactionLog.slice(-50).reverse());
++});
++
++app.get('/health', (req, res) => {
++  res.json({
++    status: 'ok', service: '2pc-pattern',
++    totalTransactions: transactions.size,
++    committed: Array.from(transactions.values()).filter(t => t.status === 'COMMITTED').length,
++    aborted: Array.from(transactions.values()).filter(t => t.status === 'ABORTED').length
++  });
++});
++
++// ============================================================
++// START
++// ============================================================
++const PORT = process.env.PORT || 4000;
++app.listen(PORT, () => {
++  console.log(`\n[2PC Pattern Service] Running on http://localhost:${PORT}`);
++  console.log(`  POST /transfer             - Execute a bank transfer (2PC)`);
++  console.log(`  GET  /transfer/:id         - Check transaction details`);
++  console.log(`  GET  /transfers            - List all transactions`);
++  console.log(`  GET  /accounts             - View account balances`);
++  console.log(`  GET  /transaction-log      - View 2PC phase logs\n`);
++  console.log(`  Initial Accounts:`);
++  accountDB.accounts.forEach(a => console.log(`    ${a.account_number} (${a.owner_name}): $${a.balance.toFixed(2)}`));
++  console.log('');
++});
++

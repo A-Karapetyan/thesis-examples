@@ -1,0 +1,10 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -2,6 +2,0 @@
+-      transactionLog.push({
+-        transaction_id: transactionId, phase: 'PREPARE', status: 'VOTED_YES',
+-        details: JSON.stringify({ fromAccount, toAccount, amount }),
+-        created_at: new Date().toISOString()
+-      });
+-

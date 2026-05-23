@@ -1,0 +1,21 @@
+diff --git a/saga-pattern/db.js b/saga-pattern/db.js
+--- a/saga-pattern/db.js
++++ b/saga-pattern/db.js
+@@ -5,5 +5,12 @@
+-  _ensureDir() {
+-    const dir = path.dirname(this.dbPath);
+-    if (!fs.existsSync(dir)) {
+-      fs.mkdirSync(dir, { recursive: true });
+-    }
++async function getPool() {
++  if (!pool) {
++    pool = mysql.createPool({
++      host: process.env.DB_HOST || 'localhost',
++      port: parseInt(process.env.DB_PORT || '3306'),
++      user: process.env.DB_USER || 'root',
++      password: process.env.DB_PASSWORD || 'root',
++      database: process.env.DB_NAME || 'saga_db',
++      waitForConnections: true,
++      connectionLimit: 10,
++      queueLimit: 0
++    });

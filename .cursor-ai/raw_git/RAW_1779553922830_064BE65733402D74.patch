@@ -1,0 +1,6 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -316,1 +316,1 @@
+-  res.json(paymentDB.payments);
++  res.json(paymentDB.findAll('payments'));

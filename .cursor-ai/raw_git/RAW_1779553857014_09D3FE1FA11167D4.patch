@@ -1,0 +1,6 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -132,1 +132,1 @@
+-// COMPENSATION FUNCTIONS (Undo operations)
++// COMPENSATION FUNCTIONS

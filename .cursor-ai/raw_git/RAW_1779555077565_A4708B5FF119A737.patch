@@ -1,0 +1,13 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -58,4 +58,5 @@
+-      accountDB.update('accounts', a => a.account_number === fromAccount, { balance: account.balance - amount });
+-      accountDB.insert('transactions', {
+-        account_number: fromAccount, saga_id: sagaId, type: 'DEBIT', amount, status: 'completed'
+-      });
++      await db.accountPool.query('UPDATE accounts SET balance = balance - ? WHERE account_number = ?', [amount, fromAccount]);
++      await db.accountPool.query(
++        'INSERT INTO transactions (account_number, saga_id, type, amount, status) VALUES (?, ?, ?, ?, ?)',
++        [fromAccount, sagaId, 'DEBIT', amount, 'completed']
++      );

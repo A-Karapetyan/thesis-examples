@@ -1,0 +1,5 @@
+diff --git a/.gitignore b/.gitignore
+--- a/.gitignore
++++ b/.gitignore
+@@ -2,0 +2,1 @@
++data/

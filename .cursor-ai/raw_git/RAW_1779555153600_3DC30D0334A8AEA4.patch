@@ -1,0 +1,10 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -154,4 +154,2 @@
+-  console.log(`  [Phase 1: PREPARE] Asking all participants to vote...`);
+-  console.log(`  NOTE: Resources will be LOCKED until Phase 2 completes!\n`);
+-
+-  coordinatorDB.update('transactions', t => t.transaction_id === transactionId, { status: 'PREPARING' });
++  console.log(`  [Phase 1: PREPARE] Resources will be LOCKED...\n`);
++  await db.coordinatorPool.query("UPDATE transactions SET status = 'PREPARING' WHERE transaction_id = ?", [transactionId]);

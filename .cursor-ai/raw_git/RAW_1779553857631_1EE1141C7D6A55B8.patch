@@ -1,0 +1,15 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -316,0 +316,11 @@
++// Reset endpoint for testing
++app.post('/reset', (req, res) => {
++  accountDB.reset();
++  paymentDB.reset();
++  notificationDB.reset();
++  sagaDB.reset();
++  transferAttemptCount = 0;
++  seedAccounts();
++  res.json({ message: 'All databases reset to initial state' });
++});
++

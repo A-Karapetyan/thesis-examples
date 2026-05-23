@@ -1,0 +1,13 @@
+diff --git a/docker-compose.yml b/docker-compose.yml
+--- a/docker-compose.yml
++++ b/docker-compose.yml
+@@ -3,6 +3,3 @@
+-# This runs the UI dashboard only.
+-# You need to run both saga-pattern and two-phase-commit services separately:
+-#   cd saga-pattern && docker compose up --build
+-#   cd two-phase-commit && docker compose up --build
+-# Then run this UI:
+-#   docker compose up --build
++# MySQL server for both microservice examples
++# Run: docker compose up -d
++# This starts MySQL, then you can run the services with: start-all.bat

@@ -1,0 +1,10 @@
+diff --git a/start-all.bat b/start-all.bat
+--- a/start-all.bat
++++ b/start-all.bat
+@@ -2,1 +2,5 @@
+-echo Starting all services...
++echo ============================================
++echo   Microservice Transaction Patterns Demo
++echo   Saga Pattern vs Two-Phase Commit
++echo   Database: MySQL
++echo ============================================

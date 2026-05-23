@@ -1,0 +1,11 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -195,6 +195,1 @@
+-  console.log(`\n[2PC Coordinator] ===== TRANSACTION ${decision === 'COMMIT' ? 'COMMITTED' : 'ABORTED'} =====`);
+-  console.log(`  Phase 1 (Prepare + Lock): ${phase1Duration}ms`);
+-  console.log(`  Phase 2 (${decision}):    ${Date.now() - phase2Start}ms`);
+-  console.log(`  Total:                    ${totalDuration}ms`);
+-  console.log(`  Resources were locked for: ${totalDuration}ms`);
+-  console.log(`  ===============================================\n`);
++  const finalStatus = allVotedYes ? 'COMMITTED' : 'ABORTED';

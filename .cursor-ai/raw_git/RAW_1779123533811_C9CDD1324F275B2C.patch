@@ -1,0 +1,6 @@
+diff --git a/ui/public/app.js b/ui/public/app.js
+--- a/ui/public/app.js
++++ b/ui/public/app.js
+@@ -5,1 +5,1 @@
+-const TPC_ACCOUNTS = 'http://localhost:4001';
++const TPC_ACCOUNTS = 'http://localhost:4000';

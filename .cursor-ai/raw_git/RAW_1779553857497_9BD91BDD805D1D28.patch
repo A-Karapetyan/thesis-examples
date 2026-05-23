@@ -1,0 +1,6 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -288,1 +288,1 @@
+-  res.json(Array.from(sagas.values()).reverse());
++  res.json(sagaDB.findAll('sagas').reverse());

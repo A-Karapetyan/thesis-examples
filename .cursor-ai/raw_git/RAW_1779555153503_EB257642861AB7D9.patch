@@ -1,0 +1,9 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -56,2 +56,3 @@
+-      accountDB.update('accounts', a => a.account_number === accountNumber, { locked: true, lock_transaction_id: transactionId });
+-      accountDB.insert('transaction_log', { transaction_id: transactionId, account_number: accountNumber, operation, amount, phase: 'PREPARE', status: 'VOTED_YES' });
++      await db.accountPool.query('UPDATE accounts SET locked = TRUE, lock_transaction_id = ? WHERE account_number = ?', [transactionId, accountNumber]);
++      await db.accountPool.query('INSERT INTO transaction_log (transaction_id, account_number, operation, amount, phase, status) VALUES (?,?,?,?,?,?)',
++        [transactionId, accountNumber, operation, amount, 'PREPARE', 'VOTED_YES']);

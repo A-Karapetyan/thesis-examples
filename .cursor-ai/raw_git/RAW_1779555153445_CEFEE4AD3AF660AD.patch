@@ -1,0 +1,6 @@
+diff --git a/two-phase-commit/server.js b/two-phase-commit/server.js
+--- a/two-phase-commit/server.js
++++ b/two-phase-commit/server.js
+@@ -19,1 +19,1 @@
+-// PARTICIPANT: Account Service
++// PARTICIPANT: Account Service (uses tpc_account_service DB)

@@ -1,0 +1,99 @@
+diff --git a/saga-pattern/db.js b/saga-pattern/db.js
+--- a/saga-pattern/db.js
++++ b/saga-pattern/db.js
+@@ -1,0 +1,95 @@
++const fs = require('fs');
++const path = require('path');
++
++class JsonDatabase {
++  constructor(dbName) {
++    this.dbPath = path.join(__dirname, 'data', `${dbName}.json`);
++    this.data = {};
++    this._ensureDir();
++    this._load();
++  }
++
++  _ensureDir() {
++    const dir = path.dirname(this.dbPath);
++    if (!fs.existsSync(dir)) {
++      fs.mkdirSync(dir, { recursive: true });
++    }
++  }
++
++  _load() {
++    try {
++      if (fs.existsSync(this.dbPath)) {
++        const raw = fs.readFileSync(this.dbPath, 'utf8');
++        this.data = JSON.parse(raw);
++      }
++    } catch (err) {
++      console.error(`[DB] Error loading ${this.dbPath}:`, err.message);
++      this.data = {};
++    }
++  }
++
++  _save() {
++    fs.writeFileSync(this.dbPath, JSON.stringify(this.data, null, 2), 'utf8');
++  }
++
++  getTable(tableName) {
++    if (!this.data[tableName]) {
++      this.data[tableName] = [];
++    }
++    return this.data[tableName];
++  }
++
++  insert(tableName, record) {
++    if (!this.data[tableName]) {
++      this.data[tableName] = [];
++    }
++    record.id = this.data[tableName].length + 1;
++    record.created_at = record.created_at || new Date().toISOString();
++    this.data[tableName].push(record);
++    this._save();
++    return record;
++  }
++
++  findAll(tableName) {
++    return this.getTable(tableName);
++  }
++
++  findOne(tableName, predicate) {
++    return this.getTable(tableName).find(predicate);
++  }
++
++  findMany(tableName, predicate) {
++    return this.getTable(tableName).filter(predicate);
++  }
++
++  update(tableName, predicate, updates) {
++    const table = this.getTable(tableName);
++    const item = table.find(predicate);
++    if (item) {
++      Object.assign(item, updates);
++      this._save();
++    }
++    return item;
++  }
++
++  updateAll(tableName, predicate, updates) {
++    const table = this.getTable(tableName);
++    let count = 0;
++    table.forEach(item => {
++      if (predicate(item)) {
++        Object.assign(item, updates);
++        count++;
++      }
++    });
++    if (count > 0) this._save();
++    return count;
++  }
++
++  reset() {
++    this.data = {};
++    this._save();
++  }
++}
++
++module.exports = JsonDatabase;
++

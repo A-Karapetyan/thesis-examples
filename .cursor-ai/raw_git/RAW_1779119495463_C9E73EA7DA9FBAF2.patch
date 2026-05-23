@@ -1,0 +1,20 @@
+diff --git a/ui/server.js b/ui/server.js
+--- a/ui/server.js
++++ b/ui/server.js
+@@ -1,0 +1,16 @@
++const express = require('express');
++const path = require('path');
++
++const app = express();
++const PORT = process.env.PORT || 8080;
++
++app.use(express.static(path.join(__dirname, 'public')));
++
++app.get('/', (req, res) => {
++  res.sendFile(path.join(__dirname, 'public', 'index.html'));
++});
++
++app.listen(PORT, () => {
++  console.log(`[UI] Dashboard running at http://localhost:${PORT}`);
++});
++

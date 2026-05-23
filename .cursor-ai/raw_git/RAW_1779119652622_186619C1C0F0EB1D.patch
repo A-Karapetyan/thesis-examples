@@ -1,0 +1,10 @@
+diff --git a/saga-pattern/account-service/index.js b/saga-pattern/account-service/index.js
+--- a/saga-pattern/account-service/index.js
++++ b/saga-pattern/account-service/index.js
+@@ -7,0 +7,6 @@
++app.use((req, res, next) => {
++  res.header('Access-Control-Allow-Origin', '*');
++  res.header('Access-Control-Allow-Headers', 'Content-Type');
++  if (req.method === 'OPTIONS') return res.sendStatus(200);
++  next();
++});

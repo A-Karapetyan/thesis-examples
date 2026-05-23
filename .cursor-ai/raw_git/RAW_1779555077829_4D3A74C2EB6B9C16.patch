@@ -1,0 +1,8 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -222,1 +222,3 @@
+-  }), events });
++  });
++  saga.events = events;
++  res.json(saga);

@@ -1,0 +1,8 @@
+diff --git a/docker-compose.yml b/docker-compose.yml
+--- a/docker-compose.yml
++++ b/docker-compose.yml
+@@ -8,2 +8,2 @@
+-  ui:
+-    build: ./ui
++  mysql:
++    image: mysql:8.0

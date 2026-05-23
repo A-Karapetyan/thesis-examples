@@ -1,0 +1,9 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -154,3 +154,2 @@
+-    sagaDB.update('sagas', s => s.saga_id === sagaId, { status: 'COMPENSATING' });
+-    console.log(`  [Orchestrator] Step 2 FAILED: ${debitResult.error}`);
+-    console.log(`  [Orchestrator] Starting compensation...\n`);
++    await db.orchPool.query("UPDATE sagas SET status = 'COMPENSATING' WHERE saga_id = ?", [sagaId]);
++    console.log(`  [Orchestrator] Step 2 FAILED: ${debitResult.error}\n  Compensating...`);

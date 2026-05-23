@@ -1,0 +1,9 @@
+diff --git a/saga-pattern/server.js b/saga-pattern/server.js
+--- a/saga-pattern/server.js
++++ b/saga-pattern/server.js
+@@ -142,3 +142,2 @@
+-    sagaDB.update('sagas', s => s.saga_id === sagaId, { status: 'FAILED', completed_at: new Date().toISOString(), total_duration: Date.now() - startTime });
+-    console.log(`  [Orchestrator] Step 1 FAILED: ${payResult.error}`);
+-    console.log(`  [Orchestrator] No compensation needed (first step)\n`);
++    await db.orchPool.query("UPDATE sagas SET status = 'FAILED', completed_at = NOW(), total_duration = ? WHERE saga_id = ?", [Date.now() - startTime, sagaId]);
++    console.log(`  [Orchestrator] Step 1 FAILED: ${payResult.error}\n`);
