@@ -130,6 +130,129 @@
       </div>
     </section>
 
+    <!-- Database Tables Visualization -->
+    <section class="db-section">
+      <div class="card">
+        <div class="card-header">
+          <h3>MySQL Database Tables</h3>
+          <div>
+            <button class="btn btn-sm" onclick="loadAllDBTables()">Refresh All</button>
+            <button class="btn btn-sm btn-danger" onclick="resetDatabases()">Reset DBs</button>
+          </div>
+        </div>
+        <p class="db-subtitle">Each service has its own database (database-per-service pattern)</p>
+
+        <!-- Tab Navigation -->
+        <div class="db-tabs">
+          <button class="db-tab active" onclick="switchDBTab('saga')">Saga Databases</button>
+          <button class="db-tab" onclick="switchDBTab('tpc')">2PC Databases</button>
+        </div>
+
+        <!-- Saga Databases -->
+        <div id="dbTabSaga" class="db-tab-content active">
+          <div class="db-grid">
+            <div class="db-panel">
+              <div class="db-panel-header saga-header">
+                <span class="db-name">saga_account_service</span>
+                <span class="db-badge">Account Service DB</span>
+              </div>
+              <div class="db-table-group">
+                <h5>accounts</h5>
+                <div id="dbSagaAccounts" class="db-table-container"></div>
+              </div>
+              <div class="db-table-group">
+                <h5>transactions</h5>
+                <div id="dbSagaTransactions" class="db-table-container"></div>
+              </div>
+            </div>
+
+            <div class="db-panel">
+              <div class="db-panel-header saga-header">
+                <span class="db-name">saga_payment_service</span>
+                <span class="db-badge">Payment Service DB</span>
+              </div>
+              <div class="db-table-group">
+                <h5>payments</h5>
+                <div id="dbSagaPayments" class="db-table-container"></div>
+              </div>
+            </div>
+
+            <div class="db-panel">
+              <div class="db-panel-header saga-header">
+                <span class="db-name">saga_orchestrator</span>
+                <span class="db-badge">Orchestrator DB</span>
+              </div>
+              <div class="db-table-group">
+                <h5>sagas</h5>
+                <div id="dbSagaSagas" class="db-table-container"></div>
+              </div>
+              <div class="db-table-group">
+                <h5>saga_events</h5>
+                <div id="dbSagaEvents" class="db-table-container"></div>
+              </div>
+            </div>
+
+            <div class="db-panel">
+              <div class="db-panel-header saga-header">
+                <span class="db-name">saga_notification_service</span>
+                <span class="db-badge">Notification Service DB</span>
+              </div>
+              <div class="db-table-group">
+                <h5>notifications</h5>
+                <div id="dbSagaNotifications" class="db-table-container"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2PC Databases -->
+        <div id="dbTabTpc" class="db-tab-content">
+          <div class="db-grid">
+            <div class="db-panel">
+              <div class="db-panel-header tpc-header">
+                <span class="db-name">tpc_account_service</span>
+                <span class="db-badge">Account Service DB</span>
+              </div>
+              <div class="db-table-group">
+                <h5>accounts</h5>
+                <div id="dbTpcAccounts" class="db-table-container"></div>
+              </div>
+              <div class="db-table-group">
+                <h5>transaction_log</h5>
+                <div id="dbTpcAccountLog" class="db-table-container"></div>
+              </div>
+            </div>
+
+            <div class="db-panel">
+              <div class="db-panel-header tpc-header">
+                <span class="db-name">tpc_payment_service</span>
+                <span class="db-badge">Payment Service DB</span>
+              </div>
+              <div class="db-table-group">
+                <h5>payments</h5>
+                <div id="dbTpcPayments" class="db-table-container"></div>
+              </div>
+              <div class="db-table-group">
+                <h5>transaction_log</h5>
+                <div id="dbTpcPaymentLog" class="db-table-container"></div>
+              </div>
+            </div>
+
+            <div class="db-panel">
+              <div class="db-panel-header tpc-header">
+                <span class="db-name">tpc_coordinator</span>
+                <span class="db-badge">Coordinator DB</span>
+              </div>
+              <div class="db-table-group">
+                <h5>transactions</h5>
+                <div id="dbTpcTransactions" class="db-table-container"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Comparison Stats -->
     <section class="stats-section">
       <div class="card">

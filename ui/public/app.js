@@ -14,6 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
   loadAccounts('saga');
   loadAccounts('2pc');
   loadHistory();
+  loadAllDBTables();
 });
 
 async function executeTransfer(mode) {
@@ -104,7 +105,7 @@ async function executeSagaTransfer(fromAccount, toAccount, amount) {
   }
 
   updateStats();
-  setTimeout(() => { loadAccounts('saga'); loadHistory(); }, 1000);
+  setTimeout(() => { loadAccounts('saga'); loadHistory(); loadSagaDBTables(); }, 1000);
 }
 
 async function executeTpcTransfer(fromAccount, toAccount, amount) {
@@ -164,7 +165,7 @@ async function executeTpcTransfer(fromAccount, toAccount, amount) {
   }
 
   updateStats();
-  setTimeout(() => { loadAccounts('2pc'); loadHistory(); }, 500);
+  setTimeout(() => { loadAccounts('2pc'); loadHistory(); loadTpcDBTables(); }, 500);
 }
 
 async function pollSagaStatus(sagaId, startTime) {
@@ -335,4 +336,129 @@ function updateStats() {
   document.getElementById('tpcSuccessRate').textContent = stats.tpc.total > 0
     ? `${Math.round(stats.tpc.successes / stats.tpc.total * 100)}%`
     : '-';
+}
+
+// ============================================================
+// DATABASE TABLE VISUALIZATION
+// ============================================================
+
+function switchDBTab(tab) {
+  document.querySelectorAll('.db-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.db-tab-content').forEach(t => t.classList.remove('active'));
+
+  if (tab === 'saga') {
+    document.querySelector('.db-tab:nth-child(1)').classList.add('active');
+    document.getElementById('dbTabSaga').classList.add('active');
+  } else {
+    document.querySelector('.db-tab:nth-child(2)').classList.add('active');
+    document.getElementById('dbTabTpc').classList.add('active');
+  }
+}
+
+function renderDBTable(data, columns) {
+  if (!data || data.length === 0) {
+    return '<div class="db-empty">No records</div>';
+  }
+
+  const cols = columns || Object.keys(data[0]);
+  let html = '<table class="db-table"><thead><tr>';
+  cols.forEach(col => { html += `<th>${col}</th>`; });
+  html += '</tr></thead><tbody>';
+
+  data.forEach(row => {
+    html += '<tr>';
+    cols.forEach(col => {
+      let val = row[col];
+      let cls = '';
+
+      if (col === 'id') cls = 'cell-id';
+      if (col === 'balance' || col === 'amount') {
+        cls = 'cell-number';
+        if (val !== null && val !== undefined) val = parseFloat(val).toFixed(2);
+      }
+      if (col === 'status' || col === 'phase') {
+        const statusVal = String(val || '').toLowerCase();
+        cls = `cell-status cell-status-${statusVal}`;
+      }
+
+      if (val === null || val === undefined) val = '<span style="color:#cbd5e1">NULL</span>';
+      else if (typeof val === 'boolean') val = val ? 'true' : 'false';
+      else if (col.includes('_at') && val) {
+        try { val = new Date(val).toLocaleString('en-US', { hour12: false, month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' }); } catch(e) {}
+      }
+
+      html += `<td class="${cls}">${val}</td>`;
+    });
+    html += '</tr>';
+  });
+
+  html += '</tbody></table>';
+  return html;
+}
+
+async function loadAllDBTables() {
+  await Promise.all([loadSagaDBTables(), loadTpcDBTables()]);
+}
+
+async function loadSagaDBTables() {
+  try {
+    const [accounts, transactions, payments, transfers, events, notifications] = await Promise.all([
+      fetch(`${SAGA_BASE}/accounts`).then(r => r.json()),
+      fetch(`${SAGA_BASE}/accounts/ACC-001/transactions`).then(r => r.json()).then(async d => {
+        const t2 = await fetch(`${SAGA_BASE}/accounts/ACC-002/transactions`).then(r => r.json());
+        const t3 = await fetch(`${SAGA_BASE}/accounts/ACC-003/transactions`).then(r => r.json());
+        return [...d, ...t2, ...t3].sort((a, b) => (b.id || 0) - (a.id || 0));
+      }),
+      fetch(`${SAGA_BASE}/payments`).then(r => r.json()),
+      fetch(`${SAGA_BASE}/transfers`).then(r => r.json()),
+      fetch(`${SAGA_BASE}/events`).then(r => r.json()),
+      fetch(`${SAGA_BASE}/notifications`).then(r => r.json())
+    ]);
+
+    document.getElementById('dbSagaAccounts').innerHTML = renderDBTable(accounts, ['id', 'account_number', 'owner_name', 'balance', 'currency']);
+    document.getElementById('dbSagaTransactions').innerHTML = renderDBTable(transactions.slice(0, 20), ['id', 'account_number', 'saga_id', 'type', 'amount', 'status', 'created_at']);
+    document.getElementById('dbSagaPayments').innerHTML = renderDBTable(payments.slice(0, 20), ['id', 'saga_id', 'from_account', 'to_account', 'amount', 'status', 'created_at']);
+    document.getElementById('dbSagaSagas').innerHTML = renderDBTable(transfers.slice(0, 15), ['id', 'saga_id', 'from_account', 'to_account', 'amount', 'status', 'attempt_number', 'total_duration', 'created_at']);
+    document.getElementById('dbSagaEvents').innerHTML = renderDBTable(events.slice(0, 20), ['id', 'saga_id', 'step', 'status', 'duration', 'error', 'created_at']);
+    document.getElementById('dbSagaNotifications').innerHTML = renderDBTable(notifications.slice(0, 10), ['id', 'saga_id', 'type', 'recipient', 'message', 'created_at']);
+  } catch (e) {
+    document.getElementById('dbSagaAccounts').innerHTML = '<div class="db-empty">Saga service unavailable</div>';
+  }
+}
+
+async function loadTpcDBTables() {
+  try {
+    const [accounts, payments, transfers, txLog] = await Promise.all([
+      fetch(`${TPC_BASE}/accounts`).then(r => r.json()),
+      fetch(`${TPC_BASE}/payments`).then(r => r.json()),
+      fetch(`${TPC_BASE}/transfers`).then(r => r.json()),
+      fetch(`${TPC_BASE}/transaction-log`).then(r => r.json())
+    ]);
+
+    document.getElementById('dbTpcAccounts').innerHTML = renderDBTable(accounts, ['id', 'account_number', 'owner_name', 'balance', 'currency', 'locked']);
+    document.getElementById('dbTpcAccountLog').innerHTML = renderDBTable(txLog.filter(l => l.account_number).slice(0, 20), ['id', 'transaction_id', 'account_number', 'operation', 'amount', 'phase', 'status', 'created_at']);
+    document.getElementById('dbTpcPayments').innerHTML = renderDBTable(payments.slice(0, 20), ['id', 'transaction_id', 'from_account', 'to_account', 'amount', 'status', 'created_at']);
+    document.getElementById('dbTpcPaymentLog').innerHTML = renderDBTable(txLog.filter(l => !l.account_number).slice(0, 15), ['id', 'transaction_id', 'phase', 'status', 'details', 'created_at']);
+    document.getElementById('dbTpcTransactions').innerHTML = renderDBTable(transfers.slice(0, 15), ['id', 'fromAccount', 'toAccount', 'amount', 'status', 'decision', 'timing', 'createdAt']);
+  } catch (e) {
+    document.getElementById('dbTpcAccounts').innerHTML = '<div class="db-empty">2PC service unavailable</div>';
+  }
+}
+
+async function resetDatabases() {
+  if (!confirm('Reset ALL databases to initial state? This will erase all transaction history.')) return;
+
+  try {
+    await Promise.all([
+      fetch(`${SAGA_BASE}/reset`, { method: 'POST' }),
+      fetch(`${TPC_BASE}/reset`, { method: 'POST' })
+    ]);
+    loadAllDBTables();
+    loadAccounts('saga');
+    loadAccounts('2pc');
+    loadHistory();
+    alert('All databases reset successfully!');
+  } catch (e) {
+    alert('Error resetting databases: ' + e.message);
+  }
 }
